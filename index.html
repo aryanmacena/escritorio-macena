@@ -2262,7 +2262,13 @@ const PAGINAS = {
       <div class="linha" style="margin-top:10px">${r.status === "solicitada" ? `<button class="btn ok peq" onclick="reuniao(${r.id},'confirmada')">Confirmar</button>`
         : `<button class="btn peq" onclick="entrarReuniao(${r.id})">${r.status === "em_andamento" ? "Voltar para a reunião" : "Entrar na reunião"}</button>`}
       <button class="btn bad peq" onclick="reuniao(${r.id},'cancelada')">Cancelar</button></div></div>`; };
-    return `<h2>Reuniões</h2><p class="sub">Os setores pedem reunião à Sofia, você confirma o dia e quem participa, e na hora entra na chamada aqui no escritório.</p>
+    const agora = Date.now() - 3*36e5, comp = S.reunioes.filter(r => r.tipo === "compromisso" && r.status === "confirmada" && (!r.quando || new Date(r.quando).getTime() > agora)).sort((a,b) => (a.quando||"").localeCompare(b.quando||""));
+    const fmtQ = q => q ? new Date(q).toLocaleString("pt-BR", { weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "sem data";
+    return `<h2>Agenda</h2><p class="sub">A Sofia cuida da sua agenda (empresa e pessoal). Conte a ela suas visitas, exposições, demonstrações e compromissos, ou anote aqui.</p>
+      <div class="card"><h4 style="margin-top:0">Novo compromisso</h4><div class="linha"><input id="agTit" placeholder="Ex.: Visita à marcenaria do Zé" style="flex:2;min-width:180px"><input type="datetime-local" id="agQuando" style="width:auto"><input id="agLocal" placeholder="Local (opcional)" style="flex:1;min-width:140px"><button class="btn" onclick="novoCompromisso()">Adicionar</button></div></div>
+      <div class="grupo">Seus compromissos</div>
+      ${comp.length ? comp.map(r => `<div class="card linha"><span class="chip">${fmtQ(r.quando)}</span><b style="flex:1">${esc(r.titulo)}</b>${r.pauta ? `<span class="mut">📍 ${esc(r.pauta)}</span>` : ""}<button class="btn bad peq" onclick="reuniao(${r.id},'cancelada')">Remover</button></div>`).join("") : '<div class="mut">Nada marcado. A Sofia pergunta toda segunda e quinta.</div>'}
+      <h2 style="margin-top:28px">Reuniões com os setores</h2><p class="sub">Os setores pedem reunião à Sofia, você confirma o dia e quem participa, e na hora entra na chamada aqui no escritório.</p>
       <div class="grupo">Pedidos aguardando você</div>${sol.length ? sol.map(card).join("") : '<div class="vazio">Nenhum pedido de reunião.</div>'}
       <div class="grupo">Confirmadas</div>${conf.length ? conf.map(card).join("") : '<div class="mut">Nenhuma reunião confirmada.</div>'}
       ${feitas.length ? `<div class="grupo">Já realizadas</div>` + feitas.map(r => `<div class="card"><div class="linha"><span class="chip"><i style="background:${setorDe(r.setor_id).cor}"></i>${esc(setorDe(r.setor_id).nome)}</span><h4 style="margin:0;flex:1">${esc(r.titulo)}</h4><span class="mut">${quem(r)}</span></div>
@@ -2359,6 +2365,12 @@ async function reuniao(id, status){
       await registrarComSofia(`Confirmei a reunião com ${st.nome}: "${r?.titulo}" (${q}).`, `Agendado! Avisei o ${st.nome}: reunião "${r?.titulo}" em ${q}, ${campos.participantes === "equipe" ? "com o setor todo" : "com o coordenador"}. Na hora é só tocar em "Entrar na reunião".`); }
     else toast("Atualizado");
   } catch(e){ toast("Erro: "+e.message); }
+}
+async function novoCompromisso(){
+  const titulo = $("#agTit").value.trim(), q = $("#agQuando").value, local = $("#agLocal").value.trim();
+  if (!titulo || !q) return toast("Escreva o compromisso e escolha dia e hora.");
+  try { await API.inserir("ev_reunioes", { tipo:"compromisso", setor_id:"secretaria", titulo, quando:new Date(q).toISOString(), status:"confirmada", pauta:local || null });
+    toast("Anotado na agenda ✔"); pagina("agenda"); } catch(e){ toast("Erro: " + e.message); }
 }
 /* ---------- Reunião por chamada dentro do escritório */
 function entrarReuniao(id){ if (S.pag !== "escritorio") irPara("escritorio"); abrirReuniao(id); }
