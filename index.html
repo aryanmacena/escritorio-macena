@@ -105,6 +105,39 @@
   .chip.novo{background:#fbe9e1;color:var(--brand)}.chip.ok{background:#e3f3ea;color:var(--ok)}
   .entCorpo{white-space:pre-wrap;font-size:14px;line-height:1.55;padding:0 12px 10px}
   .entAcoes{padding:0 12px 12px}
+  .tipoEnt{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);margin-right:6px}
+  .prodPedir{border-style:dashed;background:#fbfaf8}
+  .prodCorpo{white-space:normal!important}
+  .artePrev{background:#0c0d10;border-radius:10px;padding:8px;display:flex;justify-content:center}
+  .artePrev canvas{width:100%;max-width:300px;height:auto;border-radius:6px}
+  .artePrev.story canvas{max-width:220px}
+  .legPrev{margin-top:10px;font-size:13px}.legPrev p{margin:2px 0 8px;white-space:pre-wrap}
+  .tabPrev{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:260px}
+  .tabPrev table{border-collapse:collapse;font-size:12px;width:100%}
+  .tabPrev th{background:var(--navy);color:#fff;text-align:left;padding:6px 8px;position:sticky;top:0;white-space:nowrap}
+  .tabPrev td{padding:5px 8px;border-top:1px solid var(--line);white-space:nowrap}
+  .docPrev{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;max-height:380px;overflow:auto;font-size:13px;line-height:1.55}
+  .docPrev h2{font-size:15px;text-align:center;margin:0 0 10px}.docPrev h3{font-size:13.5px;margin:12px 0 4px}.docPrev p{margin:4px 0}
+  .campo{background:#fff3c4;border-radius:3px;padding:0 2px}
+  .ltSub{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+  .ltBtn.reu span:first-child{display:flex;flex-direction:column;gap:1px}
+  .ltBtn.reu small{font-size:11px;font-weight:500;color:var(--mut)}
+  .ltBtn.reu .entrar{flex:none;background:var(--ok);color:#fff;font-size:11.5px;padding:4px 9px;border-radius:6px}
+  .ao-vivo{background:#c2483d!important;color:#fff;font-size:14px;animation:pulso 1.8s infinite}
+  .callParts{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);overflow-x:auto;background:#fff}
+  .callP{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--mut);flex:none}
+  .callP img,.callP .voceAv{width:44px;height:44px;border-radius:50%;overflow:hidden}
+  .voceAv{display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:700}
+  .falante{display:block;font-size:12px;color:var(--navy2);margin-bottom:2px}
+  .callRodape{padding:0 12px calc(10px + env(safe-area-inset-bottom));background:#fff;display:flex}
+  .callRodape .btn{flex:1}
+  .voltar{width:40px;height:40px;border-radius:8px;font-size:28px;line-height:1;color:var(--navy);flex:none;margin-right:-4px}
+  .voltar:hover{background:var(--card2)}
+  .anexar{cursor:pointer}
+  .anexosSel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .anexosSel:empty{display:none}
+  .anexoChip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:3px 4px 3px 10px}
+  .anexoChip button{width:20px;height:20px;border-radius:50%;font-size:15px;line-height:1;color:var(--mut)}
   @media (min-width:821px){ body.comPainel #hud{right:456px} body.comPainel #atalhos{max-width:calc(100% - 600px);left:calc(50% - 220px)} body.comPainel #zoom{right:456px} }
   .status{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--txt);background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:20px;box-shadow:0 1px 4px rgba(15,34,56,.08)}
   .status i{width:8px;height:8px;border-radius:50%;background:#a3abb7}
@@ -556,6 +589,14 @@ function iniciarDemo(){
   S.propostas = []; S.memoria = [{ id:1, conteudo:"A empresa se chama Macena Móveis Planejados e fica em Natal/RN.", setor_id:null, origem:"dono", criado_em:d(48) }];
   S.entregas = [
     { id:1, setor_id:"marketing", funcionario_id:"rafa", titulo:"3 legendas para posts da semana", conteudo:"1) Cozinha planejada em MDF Floresta: elegância que dura. Orçamento sem compromisso pelo direct.\n2) Do projeto à instalação, tudo com a qualidade Macena. #moveisplanejados #natal\n3) Mesa de cabeceira Moara: design próprio, pronta entrega.", status:"nova", criado_em:d(2) },
+    { id:3, setor_id:"marketing", funcionario_id:"luna", tipo:"arte", titulo:"Black Friday Macena", conteudo:"Legenda pronta", status:"nova", criado_em:d(.3),
+      dados:{ formato:"feed", video:true, destaque:"BLACK FRIDAY", titulo_arte:"Seu ambiente planejado com condição especial", subtitulo:"Cozinhas, quartos e home office sob medida, com projeto 3D grátis.", cta:"Chame no WhatsApp", rodape:"@idealmmoveis · Natal/RN",
+        cores:{ fundo:"#14161a", destaque:"#d4772f" }, cenas:[{ grande:"BLACK FRIDAY", pequeno:"Macena Móveis Planejados" },{ grande:"Projeto 3D grátis", pequeno:"cozinhas, quartos e home office" },{ grande:"Condição especial", pequeno:"só até domingo" }],
+        legenda:"🖤 Black Friday Macena! Seu ambiente planejado com condição especial e projeto 3D grátis. Chame no direct ou no WhatsApp.", hashtags:"#blackfriday #moveisplanejados #natalrn", whatsapp:"Oi! É a Macena Móveis Planejados: na Black Friday seu projeto 3D sai grátis. Quer agendar?", ias:["gemini","claude"] } },
+    { id:4, setor_id:"financeiro", funcionario_id:"helena", tipo:"planilha", titulo:"Folha da quinzena de 15/12", conteudo:"Resumo da folha", status:"nova", criado_em:d(.2),
+      dados:{ descricao:"Valores da quinzena por funcionário.", abas:[{ nome:"Quinzena", colunas:["Funcionário","Salário","Quinzena","Horas extras","Total"], linhas:[["José",2200,"=B2/2",120,"=C2+D2"],["Maria",2000,"=B3/2",0,"=C3+D3"],["TOTAL","","","","=SUM(E2:E3)"]] }], observacoes:"Conferir horas extras com o ponto." } },
+    { id:5, setor_id:"administrativo", funcionario_id:"ricardo", tipo:"documento", titulo:"Modelo de contrato de prestação de serviço", conteudo:"Campos a preencher: [NOME DO CLIENTE], [CPF], [VALOR]", status:"nova", criado_em:d(.1),
+      dados:{ texto:"# CONTRATO DE FORNECIMENTO E INSTALAÇÃO DE MÓVEIS PLANEJADOS\n\n## 1. Partes\n**CONTRATADA:** Macena Móveis Planejados, Natal/RN.\n**CONTRATANTE:** [NOME DO CLIENTE], CPF [CPF].\n\n## 2. Objeto\nFabricação e instalação dos móveis descritos no projeto anexo.\n\n## 3. Valor e pagamento\n- Valor total: R$ [VALOR]\n- Entrada de [PERCENTUAL]% na assinatura\n\n## 4. Foro\nFica eleito o foro de Natal/RN.", campos:["NOME DO CLIENTE","CPF","VALOR","PERCENTUAL"], observacoes:"Revise com o advogado antes de usar." } },
     { id:2, setor_id:"administrativo", funcionario_id:"davi", titulo:"Checklist de documentos de dezembro", conteudo:"- Emitir certidão negativa federal\n- Conferir vencimento do alvará\n- Separar notas para o contador até o dia 5\n- Guia do DAS até o dia 20", status:"nova", criado_em:d(1) },
   ];
   S.relatorios = [{ id:2, setor_id:"marketing", fase:"fechamento", texto:"FEITO HOJE: 3 legendas para posts da semana.\nFICOU PENDENTE: fotos dos móveis prontos.\nPLANO PARA AMANHÃ: calendário de dezembro.\nPRECISAMOS DO ARYAN: enviar fotos recentes dos projetos.", ia_usada:"gemini", criado_em:d(.5) },
@@ -887,7 +928,8 @@ function montarSala(sala, mundo, madeira){
     ESC.cadeirasConselho = [];
     [-1.4,-.47,.47,1.4].forEach(x => { [-1,1].forEach(lado => {
       const c = cadeira(mesaG, "#4a2e1c"); c.position.set(x, 0, lado*1.15); c.rotation.y = lado > 0 ? 0 : Math.PI;
-      if (lado > 0) ESC.cadeirasConselho.push({ x:4.3+x, z:4.2+1.15, r:Math.PI }); }); });
+      if (lado > 0) ESC.cadeirasConselho.push({ x:4.3+x, z:4.2+1.15, r:Math.PI });
+      (ESC.assentosReuniao ||= []).push({ x:4.3+x, z:4.2+lado*1.15, r: lado > 0 ? Math.PI : 0 }); }); });
     caixa(2.2, 1.2, .06, mat("#0c0e12",{ roughness:.2, metalness:.5 }), 3.0, 1.6, .08, g);
     const tvTela = new THREE.Mesh(new THREE.PlaneGeometry(2.08,1.08), new THREE.MeshStandardMaterial({ color:"#0a0d12", emissive:new THREE.Color("#3e6fb5"), emissiveIntensity:.15 }));
     tvTela.position.set(3.0,1.6,.115); g.add(tvTela);
@@ -1649,6 +1691,7 @@ function atualizar(dt, t){
   for (const p of ESC.pessoas){
     const pens = S.pensando.has(p.f.id);
     if (p.fora){ p.placa.style.display = "none"; continue; }
+    if (p.emReuniao){ p.m.raiz.visible = false; p.placa.style.display = "none"; continue; }
     if (p.estado === "sentado"){ p.timer -= dt;
       if (!pens && p.timer <= 0){ p.estado = "levantando"; const a = p.assento; p.rota = a.via ? [{ x:p.sala.x0 + a.via[a.via.length-1].x, z:p.sala.z0 + a.via[a.via.length-1].z }, ...a.via.slice(0,-1).reverse().map(v => ({ x:p.sala.x0 + v.x, z:p.sala.z0 + v.z }))] : [{ x:p.sala.x0 + a.ax, z:p.sala.z0 + a.az }]; } }
     else if (p.estado === "parado"){ p.timer -= dt; if (p.timer <= 0 || pens) decidir(p); }
@@ -1686,9 +1729,10 @@ function atualizar(dt, t){
     const mesa = p.sala.mesas?.[p.mesaIdx];
     if (mesa){ const alvoI = trabalhando ? (pens ? 1.3 : .9) : .15; const tl = mesa.userData.tela.material; tl.emissiveIntensity += (alvoI - tl.emissiveIntensity) * Math.min(1, dt*3); }
   }
+  (ESC.reuniao || []).forEach(c => poseSentado(c.m, t, false, c.fase, .5, true));
   const reun = S.pensando.has("__conselho");
   ESC.conselheiros.forEach(c => { c.m.raiz.visible = reun; if (reun) poseSentado(c.m, t, false, c.fase, .5, true); });
-  ESC.pessoas.filter(p => p.f.coordenador).forEach(p => p.m.raiz.visible = !reun && !p.fora);
+  ESC.pessoas.filter(p => p.f.coordenador).forEach(p => p.m.raiz.visible = !reun && !p.fora && !p.emReuniao);
 }
 const _v = new THREE.Vector3();
 function atualizarPlacas(){
@@ -1761,7 +1805,12 @@ function renderEscritorio(){
     <button class="ltBtn perg" onclick="abrirPerguntas()"><span>Perguntas para você</span><span class="badge">${nPerg || ""}</span></button>
     <button class="ltBtn" onclick="pedirCiclo('andamento', this)">Pedir entregas agora</button>
     <button class="ltBtn" onclick="pedirCiclo('fechamento', this)">Pedir fechamento do dia</button>
+    ${(() => { const rs = S.reunioes.filter(r => r.tipo === "setor" && ["confirmada","em_andamento"].includes(r.status)).sort((a,b) => (a.quando||"").localeCompare(b.quando||"")).slice(0,3);
+      const sol = S.reunioes.filter(r => r.tipo === "setor" && r.status === "solicitada").length;
+      return (rs.length || sol ? `<div class="ltSub">Reuniões</div>` : "") + rs.map(r => `<button class="ltBtn reu" onclick="entrarReuniao(${r.id})"><span><b>${esc(setorDe(r.setor_id).nome)}</b><small>${r.quando ? new Date(r.quando).toLocaleString("pt-BR",{ weekday:"short", hour:"2-digit", minute:"2-digit" }) : "sem horário"} · ${esc(r.titulo.length > 28 ? r.titulo.slice(0,26) + "…" : r.titulo)}</small></span><span class="entrar">Entrar</span></button>`).join("")
+        + (sol ? `<button class="ltBtn" onclick="irPara('agenda')"><span>Pedidos de reunião</span><span class="badge">${sol}</span></button>` : ""); })()}
     <div class="ltDica">Toque num setor para ver o que ele fez.</div>`;
+  requestAnimationFrame(posLado);
 }
 function agendarRender(){ renderEscritorio(); }
 class SetVivo extends Set {}
@@ -1770,15 +1819,20 @@ S.pensando = new SetVivo();
 /* =====================================================================
    PAINEL: CHAT E SALA
    ===================================================================== */
+function botaoVoltar(){ return S.voltar ? `<button class="voltar" onclick="voltarPainel()" aria-label="Voltar">‹</button>` : ""; }
+function voltarPainel(){ const v = S.voltar; S.voltar = null; if (!v) return fecharPainel();
+  if (v.tipo === "sala") abrirSala(v.id); else if (v.tipo === "perguntas") abrirPerguntas(); else fecharPainel(); }
 async function abrirChat(fid){
   const f = funcDe(fid); if (!f) return;
   const st = setorDe(f.setor_id);
+  if (S.painel && S.painel.tipo !== "func" && $("#painel").classList.contains("on")) S.voltar = { ...S.painel };
+  else if (!S.painel || !$("#painel").classList.contains("on")) S.voltar = null;
   S.painel = { tipo:"func", id:fid };
   const p = $("#painel");
   p.innerHTML = `
-    <div class="pHead"><div class="av">${avatarMini(f,46)}</div>
+    <div class="pHead">${botaoVoltar()}<div class="av">${avatarMini(f,46)}</div>
       <div><h3>${esc(f.nome)}</h3><p>${esc(f.cargo)} · <span style="color:${st.cor}">${esc(st.nome)}</span></p></div>
-      <button class="fechar" onclick="fecharPainel()">✕</button></div>
+      <button class="fechar" onclick="fecharTudo()" aria-label="Fechar">✕</button></div>
     <div class="pCorpo"><div class="mut" style="margin-bottom:12px">${esc(f.especialidade)} ${chipIA(st.ia_principal)}</div>
       <div id="perguntasDele"></div><div id="msgs"><div class="msg ele pensando">Carregando conversa…</div></div></div>
     <div class="pPe"><textarea id="txt" placeholder="Fale com ${esc(f.nome)}…"></textarea><button class="btn" id="enviar">Enviar</button></div>`;
@@ -1788,11 +1842,7 @@ async function abrirChat(fid){
   txt.addEventListener("input", () => { txt.style.height = "44px"; txt.style.height = Math.min(140, txt.scrollHeight)+"px"; });
   $("#enviar").onclick = () => enviar(fid);
   const abertas = S.perguntas.filter(q => q.funcionario_id === fid && q.status === "aberta");
-  if (abertas.length) $("#perguntasDele").innerHTML = abertas.map(q => `<div class="card" style="border-color:rgba(226,176,74,.5)">
-      <div class="mut" style="color:var(--gold2);font-weight:700;font-size:12px">${esc(f.nome.toUpperCase())} PERGUNTOU</div>
-      <div style="margin:4px 0 8px">${esc(q.pergunta)}</div>
-      ${/hora extra/i.test(q.pergunta) ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar hora extra</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div></div>` : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:56px"></textarea>
-      <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button></div></div>`}`).join("");
+  if (abertas.length) $("#perguntasDele").innerHTML = abertas.map(cardPergunta).join("");
   try { await API.conversa(fid); } catch(e){ toast("Erro ao carregar: "+e.message); }
   if (S.painel?.id === fid) renderMsgs(fid);
   if (window.innerWidth > 820) txt.focus();
@@ -1833,18 +1883,23 @@ async function enviar(fid){
   }
 }
 async function responder(id){
-  const el = $("#resp"+id), r = el?.value.trim(); if (!r) return toast("Escreva a resposta.");
+  const el = $("#resp"+id), r = (el?.value || "").trim(), temAnexo = (ANEXOS_SEL[id] || []).length;
+  if (!r && !temAnexo) return toast("Escreva a resposta ou anexe um arquivo.");
   const q = S.perguntas.find(x => x.id === id), f = funcDe(q.funcionario_id);
+  const botao = el?.closest(".card")?.querySelector(".btn"); if (botao){ botao.disabled = true; botao.textContent = temAnexo ? "Enviando anexos…" : "Enviando…"; }
   try {
-    await API.upd("ev_perguntas", id, { resposta:r, status:"respondida", respondido_em:new Date().toISOString() });
-    await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${r}`, f.setor_id);
-    toast(`${f.nome} aprendeu a resposta ✔`); atualizarBadges();
-    if (!S.demo){ S.pensando.add(f.id); API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta ("${q.pergunta}"): ${r}` })
-      .then(x => { if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:`Respondendo sua pergunta: ${r}` }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia }); if (S.painel?.id === f.id) renderMsgs(f.id); } })
+    const anexos = await enviarAnexos(id, f);
+    const nomes = anexos.map(a => a.nome).join(", ");
+    const texto = [r, nomes ? `Anexos: ${nomes}` : ""].filter(Boolean).join(" — ");
+    await API.upd("ev_perguntas", id, { resposta:texto, status:"respondida", respondido_em:new Date().toISOString() });
+    await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${texto}`, f.setor_id);
+    delete ANEXOS_SEL[id]; delete RASCUNHO["resp" + id];
+    toast(`${f.nome} recebeu a resposta${anexos.length ? ` e ${anexos.length} anexo(s)` : ""} ✔`); atualizarBadges();
+    if (!S.demo){ S.pensando.add(f.id); API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta ("${q.pergunta}"): ${texto}`, anexos:anexos.map(a => a.id) })
+      .then(x => { if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:`Respondendo sua pergunta: ${texto}` }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia }); if (S.painel?.id === f.id) renderMsgs(f.id); } })
       .catch(() => {}).finally(() => S.pensando.delete(f.id)); }
-    if (S.painel?.tipo === "func") abrirChat(S.painel.id); else if (S.painel?.tipo === "sala") abrirSala(S.painel.id); else if (S.painel?.tipo === "perguntas") abrirPerguntas();
-    if (S.pag === "perguntas") pagina("perguntas"); renderEscritorio();
-  } catch(e){ toast("Erro: "+e.message); }
+    reabrirPainelAtual(); if (S.pag === "perguntas") pagina("perguntas"); renderEscritorio();
+  } catch(e){ toast("Erro: "+e.message, 5000); if (botao){ botao.disabled = false; botao.textContent = "Responder"; } }
 }
 /* Resumo curto de um relatório: separa os títulos (FEITO HOJE:, PRÓXIMOS PASSOS:…) em listas */
 const TITULOS = { "FEITO HOJE":"Fizemos hoje", "FIZEMOS HOJE":"Fizemos hoje", "PRÓXIMOS PASSOS":"Próximos passos", "PLANO DE HOJE":"Plano de hoje",
@@ -1880,19 +1935,20 @@ function abrirSala(id){
   const ents = S.verAntigas ? todas : todas.filter(e => diaDe(e.criado_em) === hoje);
   const pergs = S.perguntas.filter(q => q.status === "aberta" && eq.some(f => f.id === q.funcionario_id));
   p.innerHTML = `
-    <div class="pHead"><div class="av" style="background:${st.cor}"></div><div><h3>${esc(st.nome)}</h3><p>${eq.length} na equipe · ${chipIA(st.ia_principal)}</p></div><button class="fechar" onclick="fecharPainel()" aria-label="Fechar">✕</button></div>
+    <div class="pHead"><div class="av" style="background:${st.cor}"></div><div><h3>${esc(st.nome)}</h3><p>${eq.length} na equipe · ${chipIA(st.ia_principal)}</p></div><button class="fechar" onclick="fecharTudo()" aria-label="Fechar">✕</button></div>
     <div class="pCorpo">
       <div class="grupo" style="margin-top:0">Resumo ${rel ? (diaDe(rel.criado_em) === hoje ? "de hoje" : "· " + fmtData(rel.criado_em)) : ""}</div>
       ${rel ? `<div class="card resumo">${htmlResumo(rel)}</div>` : '<div class="vazio">O setor ainda não trabalhou. Use "Pedir entregas agora".</div>'}
       <div class="grupo">Entregas ${S.verAntigas ? "(todas)" : "de hoje"} · ${ents.length}
         <button class="btn sec peq" style="margin-left:auto" onclick="S.verAntigas=!S.verAntigas;abrirSala('${id}')">${S.verAntigas ? "Só hoje" : "Ver anteriores"}</button></div>
-      ${ents.length ? ents.map(e => { const f = funcDe(e.funcionario_id), aberta = S.entAberta === e.id; return `<div class="entrega ${aberta ? "aberta" : ""}">
-        <button class="entTopo" onclick="abrirEntrega(${e.id},'${id}')"><span class="entTit">${esc(e.titulo)}</span>
+      ${PRODUZ[id] ? cardProducao(id) : ""}
+      ${ents.length ? ents.map(e => { const f = funcDe(e.funcionario_id), aberta = S.entAberta === e.id, prod = PRODUZ_TIPO[e.tipo], espera = ["fila","produzindo"].includes(e.status); return `<div class="entrega ${aberta ? "aberta" : ""}">
+        <button class="entTopo" onclick="${espera ? "" : `abrirEntrega(${e.id},'${id}')`}"><span class="entTit">${prod ? `<span class="tipoEnt">${prod.icone} ${prod.rotulo}${e.dados?.video ? " + vídeo" : ""}</span>` : ""}${esc(e.titulo)}</span>
           <span class="entMeta">${esc(f?.nome || "")} · ${fmtData(e.criado_em)}</span>
-          ${e.status === "nova" ? '<span class="chip novo">nova</span>' : e.status === "aprovada" ? '<span class="chip ok">aprovada</span>' : ""}</button>
-        ${aberta ? `<div class="entCorpo">${esc(e.conteudo)}</div>
-          <div class="linha entAcoes">${e.status !== "aprovada" ? `<button class="btn ok peq" onclick="entregaStatus(${e.id},'aprovada')">Aprovar</button>` : ""}
-          <button class="btn sec peq" onclick="pedirAjuste(${e.id})">Pedir ajuste</button><button class="btn sec peq" onclick="copiarEntrega(${e.id})">Copiar</button></div>` : ""}</div>`; }).join("")
+          ${e.status === "nova" ? '<span class="chip novo">nova</span>' : e.status === "aprovada" ? '<span class="chip ok">aprovada</span>' : e.status === "fila" ? '<span class="chip">na fila</span>' : e.status === "produzindo" ? '<span class="chip novo">produzindo…</span>' : ""}</button>
+        ${aberta ? (prod && e.dados ? `<div class="entCorpo prodCorpo" id="prod${e.id}">${previewProducao(e)}</div>` : `<div class="entCorpo">${esc(e.conteudo)}</div>`) + `
+          <div class="linha entAcoes">${prod && e.dados ? botoesProducao(e) : ""}${e.status !== "aprovada" ? `<button class="btn ok peq" onclick="entregaStatus(${e.id},'aprovada')">Aprovar</button>` : ""}
+          <button class="btn sec peq" onclick="pedirAjuste(${e.id})">Pedir ajuste</button>${prod ? "" : `<button class="btn sec peq" onclick="copiarEntrega(${e.id})">Copiar</button>`}</div>` : ""}</div>`; }).join("")
         : `<div class="vazio">${S.verAntigas ? "Nenhuma entrega ainda." : "Nenhuma entrega hoje ainda."}</div>`}
       ${pergs.length ? `<div class="grupo">Perguntas deste setor · ${pergs.length}</div>${pergs.map(cardPergunta).join("")}` : ""}
       <div class="grupo">Equipe</div>
@@ -1903,15 +1959,188 @@ function abrirSala(id){
 function abrirEntrega(id, setor){
   S.entAberta = S.entAberta === id ? null : id;
   const e = S.entregas.find(x => x.id === id);
-  if (e && e.status === "nova"){ API.upd("ev_entregas", id, { status:"vista" }).catch(() => {}); atualizarBadges(); }
+  if (e && e.status === "nova"){ e.status = "vista"; API.upd("ev_entregas", id, { status:"vista" }).catch(() => {}); atualizarBadges(); }
   abrirSala(setor);
+  if (S.entAberta && e?.tipo === "arte" && e.dados) mostrarArte(e);
 }
+/* ---------- Produção pronta: arte/vídeo, planilha, contrato */
+const PRODUZ = { marketing:"arte ou vídeo para Instagram e WhatsApp", financeiro:"planilha", administrativo:"contrato, modelo ou documento" };
+const PRODUZ_TIPO = { arte:{ icone:"🎨", rotulo:"Arte" }, planilha:{ icone:"📊", rotulo:"Planilha" }, documento:{ icone:"📄", rotulo:"Documento" } };
+const EXEMPLO_PROD = { marketing:"Ex.: arte e vídeo da Black Friday para o Instagram", financeiro:"Ex.: planilha da folha da quinzena de 31/12", administrativo:"Ex.: modelo de contrato de fechamento de serviço" };
+function cardProducao(id){
+  const fila = S.entregas.filter(e => e.setor_id === id && e.status === "fila").length;
+  return `<div class="card prodPedir"><div class="linha"><b style="flex:1">Pedir ${PRODUZ[id]} pronta</b>${fila ? `<span class="chip">${fila} na fila</span>` : ""}</div>
+    <textarea id="pedProd" placeholder="${EXEMPLO_PROD[id]}" style="min-height:48px;margin-top:8px"></textarea>
+    <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="pedirProducao('${id}', true)">Produzir agora</button><button class="btn sec peq" onclick="pedirProducao('${id}', false)">Pôr na fila</button></div>
+    <div class="mut" style="font-size:11.5px;margin-top:6px">Para economizar as IAs, só um setor faz produção grande por dia, depois das entregas do meio-dia. A fila vem primeiro.</div></div>`;
+}
+async function pedirProducao(setor, agora){
+  const t = $("#pedProd"), pedido = t?.value.trim(); if (!pedido) return toast("Escreva o que você quer que eles produzam.");
+  const coord = S.funcs.find(f => f.setor_id === setor && f.coordenador);
+  if (!agora){
+    try { await API.inserir("ev_entregas", { setor_id:setor, funcionario_id:coord?.id, titulo:pedido.slice(0,120), conteudo:"", pedido, tipo:{ marketing:"arte", financeiro:"planilha", administrativo:"documento" }[setor], status:"fila" });
+      toast("Na fila ✔ Sai no próximo dia de produção do setor."); abrirSala(setor); } catch(e){ toast("Erro: " + e.message); }
+    return;
+  }
+  if (S.demo) return toast("No modo demonstração a produção não roda.");
+  const tmp = { id:-Date.now(), setor_id:setor, funcionario_id:coord?.id, titulo:pedido.slice(0,120), conteudo:"", tipo:"", status:"produzindo", criado_em:new Date().toISOString() };
+  S.entregas.unshift(tmp); abrirSala(setor); toast("Produzindo… duas IAs trabalham nisso (1 a 2 minutos). Pode sair, eu aviso quando ficar pronto.", 6000);
+  S.pensando.add(coord?.id);
+  try { await API.funcao({ acao:"producao", setor_id:setor, pedido, forcar:true }); }
+  catch(e){ toast("Não consegui produzir: " + e.message, 6000); }
+  S.pensando.delete(coord?.id); S.entregas = S.entregas.filter(x => x !== tmp);
+  await API.carregar(); atualizarBadges(); if (S.painel?.tipo === "sala" && S.painel.id === setor) abrirSala(setor);
+}
+function previewProducao(e){
+  const d = e.dados || {};
+  if (e.tipo === "arte") return `<div class="artePrev ${d.formato === "story" ? "story" : ""}"><canvas id="arte${e.id}"></canvas></div>
+    <div class="legPrev"><b>Legenda</b><p>${esc(d.legenda || "")}</p><p class="mut">${esc(d.hashtags || "")}</p>${d.whatsapp ? `<b>WhatsApp</b><p>${esc(d.whatsapp)}</p>` : ""}</div>`;
+  if (e.tipo === "planilha") return `${d.descricao ? `<p>${esc(d.descricao)}</p>` : ""}${(d.abas || []).map(a => `<div class="mut" style="margin:6px 0 4px"><b>${esc(a.nome)}</b> · ${(a.linhas || []).length} linhas</div>
+    <div class="tabPrev"><table><tr>${(a.colunas || []).map(c => `<th>${esc(c)}</th>`).join("")}</tr>${(a.linhas || []).slice(0,12).map(l => `<tr>${l.map(v => `<td>${esc(String(v ?? "").startsWith("=") ? "ƒ " + String(v).slice(1) : typeof v === "number" ? v.toLocaleString("pt-BR") : v ?? "")}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}
+    ${d.observacoes ? `<p class="mut">${esc(d.observacoes)}</p>` : ""}`;
+  if (e.tipo === "documento") return `<div class="docPrev">${mdHTML(d.texto || "")}</div>${d.observacoes ? `<p class="mut">⚠️ ${esc(d.observacoes)}</p>` : ""}`;
+  return esc(e.conteudo);
+}
+function botoesProducao(e){
+  const d = e.dados || {};
+  if (e.tipo === "arte") return `<button class="btn peq" onclick="baixarArte(${e.id})">Baixar imagem</button>${d.video ? `<button class="btn peq" onclick="baixarVideo(${e.id}, this)">Baixar vídeo</button>` : ""}
+    <button class="btn sec peq" onclick="copiarTexto(${e.id},'legenda')">Copiar legenda</button>${d.whatsapp ? `<button class="btn sec peq" onclick="copiarTexto(${e.id},'whatsapp')">Copiar WhatsApp</button>` : ""}`;
+  if (e.tipo === "planilha") return `<button class="btn peq" onclick="baixarPlanilha(${e.id})">Baixar planilha (Excel)</button>`;
+  if (e.tipo === "documento") return `<button class="btn peq" onclick="baixarDoc(${e.id})">Baixar Word</button><button class="btn sec peq" onclick="imprimirDoc(${e.id})">Imprimir / PDF</button><button class="btn sec peq" onclick="copiarTexto(${e.id},'texto')">Copiar</button>`;
+  return "";
+}
+async function copiarTexto(id, campo){
+  const e = S.entregas.find(x => x.id === id), d = e?.dados || {}; const v = campo === "legenda" ? `${d.legenda || ""}\n\n${d.hashtags || ""}` : d[campo] || "";
+  try { await navigator.clipboard.writeText(v.trim()); toast("Copiado ✔"); } catch { toast("Não consegui copiar automaticamente."); }
+}
+function baixarBlob(blob, nome){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+const nomeArq = t => (t || "arquivo").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 50);
+/* arte em canvas, com a logo da empresa */
+const IMGS = {};
+function carregarImg(src){ return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+async function fotoDaArte(d){
+  if (!d.imagem || S.demo) return null; if (IMGS[d.imagem]) return IMGS[d.imagem];
+  try { const { data } = await S.sb.storage.from("ev-anexos").download(d.imagem); if (!data) return null; return IMGS[d.imagem] = await carregarImg(URL.createObjectURL(data)); } catch { return null; }
+}
+function quebrar(ctx, texto, larg){ const pal = String(texto || "").split(/\s+/), linhas = []; let l = ""; for (const p of pal){ const t = l ? l + " " + p : p; if (ctx.measureText(t).width > larg && l){ linhas.push(l); l = p; } else l = t; } if (l) linhas.push(l); return linhas; }
+function desenharArte(c, d, foto, logo, cena = null, prog = 1){
+  const W = c.width, H = c.height, ctx = c.getContext("2d"), fundo = d.cores?.fundo || "#111418", dest = d.cores?.destaque || "#c8692c", M = W * .08;
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  if (foto){ const z = 1 + .06 * (cena == null ? 0 : prog), s = Math.max(W / foto.width, H / foto.height) * z; ctx.drawImage(foto, (W - foto.width * s) / 2, (H - foto.height * s) / 2, foto.width * s, foto.height * s); }
+  else { const g = ctx.createRadialGradient(W*.75, H*.2, 0, W*.75, H*.2, W); g.addColorStop(0, dest + "55"); g.addColorStop(1, fundo); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = dest + "33"; ctx.lineWidth = 2; for (let i = 0; i < 6; i++){ ctx.strokeRect(W*.55 + i*18, H*.08 + i*18, W*.38 - i*36, H*.3 - i*36); } }
+  const sombra = ctx.createLinearGradient(0, 0, 0, H); sombra.addColorStop(0, "rgba(0,0,0,.55)"); sombra.addColorStop(.35, "rgba(0,0,0,.15)"); sombra.addColorStop(.6, "rgba(0,0,0,.55)"); sombra.addColorStop(1, "rgba(0,0,0,.9)");
+  ctx.fillStyle = sombra; ctx.fillRect(0, 0, W, H);
+  if (logo){ const lw = W * .34, lh = lw * logo.height / logo.width; ctx.drawImage(logo, (W - lw) / 2, H * .05, lw, lh); }
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; const fonte = (peso, px, fam = "Inter, Arial, sans-serif") => `${peso} ${Math.round(px)}px ${fam}`;
+  const a = cena == null ? 1 : Math.min(1, prog * 3), sobe = (1 - a) * H * .03;
+  ctx.globalAlpha = a;
+  if (cena != null && cena.grande != null){
+    ctx.fillStyle = dest; ctx.font = fonte(800, W * .11); const ls = quebrar(ctx, cena.grande.toUpperCase(), W - 2*M); let y = H * .58 - (ls.length - 1) * W * .06 + sobe;
+    ls.forEach(l => { ctx.fillText(l, M, y); y += W * .12; });
+    ctx.fillStyle = "#fff"; ctx.font = fonte(500, W * .045); quebrar(ctx, cena.pequeno || "", W - 2*M).forEach(l => { ctx.fillText(l, M, y); y += W * .058; });
+    ctx.globalAlpha = 1; return;
+  }
+  let y = H * (d.formato === "story" ? .6 : .5) + sobe;
+  ctx.fillStyle = dest; ctx.font = fonte(800, W * .1); quebrar(ctx, (d.destaque || "").toUpperCase(), W - 2*M).forEach(l => { ctx.fillText(l, M, y); y += W * .105; });
+  ctx.fillStyle = "#fff"; ctx.font = fonte(700, W * .056); quebrar(ctx, d.titulo_arte || "", W - 2*M).forEach(l => { ctx.fillText(l, M, y); y += W * .066; });
+  y += W * .01; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = fonte(400, W * .036); quebrar(ctx, d.subtitulo || "", W - 2*M).forEach(l => { ctx.fillText(l, M, y); y += W * .048; });
+  if (d.cta){ y += W * .03; ctx.font = fonte(700, W * .04); const tw = ctx.measureText(d.cta).width, ph = W * .085; ctx.fillStyle = dest; ctx.beginPath(); ctx.roundRect(M, y - ph * .68, tw + W * .08, ph, ph / 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(d.cta, M + W * .04, y); }
+  if (d.rodape){ ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = fonte(500, W * .028); ctx.textAlign = "center"; ctx.fillText(d.rodape, W / 2, H - W * .045); }
+  ctx.globalAlpha = 1;
+}
+async function prepararArte(e, escala = 1){
+  const d = e.dados, c = document.createElement("canvas"); c.width = 1080 * escala; c.height = (d.formato === "story" ? 1920 : 1350) * escala;
+  const [foto, logo] = await Promise.all([fotoDaArte(d), carregarImg(LOGO_ESCURO)]); return { c, d, foto, logo };
+}
+async function mostrarArte(e){
+  const alvo = $("#arte" + e.id); if (!alvo) return;
+  const { d, foto, logo } = await prepararArte(e); alvo.width = 540; alvo.height = d.formato === "story" ? 960 : 675; desenharArte(alvo, d, foto, logo);
+  if (d.video && d.cenas?.length){ clearInterval(S.animArte); let t0 = performance.now(); const dur = 2000, n = d.cenas.length + 1;
+    S.animArte = setInterval(() => { const el = $("#arte" + e.id); if (!el){ clearInterval(S.animArte); return; } const t = (performance.now() - t0) % (dur * n), i = Math.floor(t / dur);
+      desenharArte(el, d, foto, logo, i < d.cenas.length ? d.cenas[i] : null, (t % dur) / dur); }, 1000/30); }
+}
+async function baixarArte(id){ const e = S.entregas.find(x => x.id === id), { c, d, foto, logo } = await prepararArte(e); desenharArte(c, d, foto, logo); c.toBlob(b => baixarBlob(b, nomeArq(e.titulo) + ".png"), "image/png"); }
+async function baixarVideo(id, botao){
+  const e = S.entregas.find(x => x.id === id), { c, d, foto, logo } = await prepararArte(e), cenas = [...(d.cenas || []), null];
+  const tipo = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!tipo) return toast("Este navegador não grava vídeo. Tente pelo Chrome.");
+  botao.disabled = true; botao.textContent = "Gravando…";
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType:tipo, videoBitsPerSecond:6e6 }), partes = [];
+  rec.ondataavailable = ev => ev.data.size && partes.push(ev.data);
+  rec.onstop = () => { baixarBlob(new Blob(partes, { type:tipo.split(";")[0] }), nomeArq(e.titulo) + (tipo.includes("mp4") ? ".mp4" : ".webm")); botao.disabled = false; botao.textContent = "Baixar vídeo";
+    if (!tipo.includes("mp4")) toast("Vídeo salvo em .webm. Para o Instagram, abra no CapCut ou converta para MP4.", 6000); };
+  rec.start(); const dur = 2200, t0 = performance.now();
+  await new Promise(fim => { const passo = () => { const t = performance.now() - t0, i = Math.floor(t / dur); if (i >= cenas.length){ desenharArte(c, d, foto, logo); return setTimeout(() => { rec.stop(); fim(); }, 1200); }
+    desenharArte(c, d, foto, logo, cenas[i], (t % dur) / dur); requestAnimationFrame(passo); }; passo(); });
+}
+/* planilha Excel */
+async function baixarPlanilha(id){
+  const e = S.entregas.find(x => x.id === id), d = e.dados || {};
+  if (!window.XLSX){ toast("Preparando a planilha…"); await new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("sem internet")); document.head.appendChild(sc); }).catch(err => toast("Não consegui gerar: " + err.message)); }
+  if (!window.XLSX) return;
+  const wb = XLSX.utils.book_new();
+  (d.abas || []).forEach((a, k) => {
+    const aoa = [a.colunas || [], ...(a.linhas || [])], ws = XLSX.utils.aoa_to_sheet(aoa.map(l => l.map(v => typeof v === "string" && v.startsWith("=") ? null : v)));
+    aoa.forEach((l, r) => l.forEach((v, cIdx) => { if (typeof v === "string" && v.startsWith("=")) ws[XLSX.utils.encode_cell({ r, c:cIdx })] = { t:"n", f:v.slice(1) }; }));
+    ws["!cols"] = (a.colunas || []).map(cn => ({ wch: Math.max(12, String(cn).length + 4) }));
+    XLSX.utils.book_append_sheet(wb, ws, String(a.nome || "Aba " + (k+1)).slice(0, 31).replace(/[\\/?*\[\]:]/g, ""));
+  });
+  XLSX.writeFile(wb, nomeArq(e.titulo) + ".xlsx");
+}
+/* documento Word / PDF */
+function mdHTML(md){
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]/g, '<span class="campo">[$1]</span>');
+  let html = "", lista = false;
+  String(md).split("\n").forEach(l => { const t = l.trim(); const fecha = () => { if (lista){ html += "</ul>"; lista = false; } };
+    if (/^### /.test(t)){ fecha(); html += `<h4>${inl(t.slice(4))}</h4>`; } else if (/^## /.test(t)){ fecha(); html += `<h3>${inl(t.slice(3))}</h3>`; } else if (/^# /.test(t)){ fecha(); html += `<h2>${inl(t.slice(2))}</h2>`; }
+    else if (/^[-*] /.test(t)){ if (!lista){ html += "<ul>"; lista = true; } html += `<li>${inl(t.slice(2))}</li>`; }
+    else if (!t){ fecha(); } else { fecha(); html += `<p>${inl(t)}</p>`; } });
+  return html + (lista ? "</ul>" : "");
+}
+function htmlDocCompleto(e){ return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(e.titulo)}</title>
+  <style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;margin:2cm}h2{text-align:center;font-size:15pt}h3{font-size:12.5pt;margin-top:16pt}.campo{background:#fff3c4}img{display:block;margin:0 auto 16pt;width:5cm}</style></head>
+  <body><img src="${LOGO_ESCURO}">${mdHTML(e.dados?.texto || "")}</body></html>`; }
+function baixarDoc(id){ const e = S.entregas.find(x => x.id === id); baixarBlob(new Blob(["\ufeff" + htmlDocCompleto(e).replace(/<img[^>]+>/, "")], { type:"application/msword" }), nomeArq(e.titulo) + ".doc"); }
+function imprimirDoc(id){ const e = S.entregas.find(x => x.id === id), w = window.open("", "_blank"); if (!w) return toast("Libere as janelas pop-up para imprimir."); w.document.write(htmlDocCompleto(e)); w.document.close(); setTimeout(() => w.print(), 600); }
 function cardPergunta(q){
   const f = funcDe(q.funcionario_id), extra = /hora extra/i.test(q.pergunta);
   return `<div class="card pergCard"><div class="mut"><b style="color:var(--navy)">${esc(f?.nome || "")}</b> · ${esc(setorDe(f?.setor_id).nome)}</div>
     <div style="margin:4px 0 8px">${esc(q.pergunta)}</div>
     ${extra ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div>`
-      : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:52px"></textarea><div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button></div>`}</div>`;
+      : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:52px"></textarea>
+        <div class="anexosSel" id="anx${q.id}">${(ANEXOS_SEL[q.id] || []).map((a,i) => `<span class="anexoChip">${iconeArquivo(a.type)} ${esc(a.name.length > 26 ? a.name.slice(0,23) + "…" : a.name)}<button onclick="tirarAnexo(${q.id},${i})" aria-label="Remover">×</button></span>`).join("")}</div>
+        <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button>
+          <label class="btn sec peq anexar">📎 Anexar<input type="file" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip" onchange="escolherAnexos(${q.id}, this)" hidden></label></div>`}</div>`;
+}
+const ANEXOS_SEL = {};
+const iconeArquivo = t => /^image/.test(t) ? "🖼️" : /^video/.test(t) ? "🎬" : /pdf/.test(t) ? "📄" : "📁";
+function reabrirPainelAtual(){ const p = S.painel; if (!p) return; if (p.tipo === "sala") abrirSala(p.id); else if (p.tipo === "perguntas") abrirPerguntas(); else if (p.tipo === "func") abrirChat(p.id); }
+function guardarTextos(){ document.querySelectorAll("[id^=resp]").forEach(t => { RASCUNHO[t.id] = t.value; }); }
+const RASCUNHO = {};
+function restaurarTextos(){ Object.entries(RASCUNHO).forEach(([id, v]) => { const t = document.getElementById(id); if (t && !t.value) t.value = v; }); }
+function escolherAnexos(qid, input){
+  const novos = [...(input.files || [])], grandes = novos.filter(f => f.size > 50*1024*1024);
+  if (grandes.length) toast("Arquivos acima de 50 MB não podem ser enviados: " + grandes.map(f => f.name).join(", "), 5000);
+  ANEXOS_SEL[qid] = [...(ANEXOS_SEL[qid] || []), ...novos.filter(f => f.size <= 50*1024*1024)];
+  guardarTextos(); reabrirPainelAtual(); setTimeout(restaurarTextos, 50);
+}
+function tirarAnexo(qid, i){ guardarTextos(); ANEXOS_SEL[qid].splice(i, 1); reabrirPainelAtual(); setTimeout(restaurarTextos, 50); }
+async function enviarAnexos(qid, f){
+  const arqs = ANEXOS_SEL[qid] || []; if (!arqs.length) return [];
+  if (S.demo) return arqs.map((a, i) => ({ id:-i-1, nome:a.name }));
+  if (!navigator.onLine) throw new Error("Para enviar anexos é preciso internet.");
+  const salvos = [];
+  for (const a of arqs){
+    const limpo = a.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.\-]+/g, "_");
+    const caminho = `${f.setor_id}/${Date.now()}_${limpo}`;
+    const { error } = await S.sb.storage.from("ev-anexos").upload(caminho, a, { contentType:a.type || "application/octet-stream", upsert:false });
+    if (error) throw new Error(`Falha ao enviar ${a.name}: ${error.message}`);
+    const { data, error:e2 } = await S.sb.from("ev_anexos").insert({ pergunta_id:qid, funcionario_id:f.id, setor_id:f.setor_id, nome:a.name, caminho, tipo:a.type || "", tamanho:a.size }).select().single();
+    if (e2) throw new Error(e2.message);
+    salvos.push(data);
+  }
+  return salvos;
 }
 function abrirPerguntas(){
   S.painel = { tipo:"perguntas" };
@@ -1932,7 +2161,10 @@ async function pedirCiclo(fase, botao){
   S.funcs.forEach(f => S.pensando.delete(f.id)); b.disabled = false; b.innerHTML = txt; renderEscritorio();
   if (S.painel?.tipo === "sala") abrirSala(S.painel.id);
 }
-new MutationObserver(() => document.body.classList.toggle("comPainel", $("#painel").classList.contains("on"))).observe(document.getElementById("painel"), { attributes:true, attributeFilter:["class"] });
+function posLado(){ const h = $("#hud"), l = $("#ladoTrab"); if (h && l && window.innerWidth > 820) l.style.top = (h.offsetHeight + 22) + "px"; else if (l) l.style.top = ""; }
+window.addEventListener("resize", posLado);
+new MutationObserver(() => { document.body.classList.toggle("comPainel", $("#painel").classList.contains("on")); requestAnimationFrame(posLado); }).observe(document.getElementById("painel"), { attributes:true, attributeFilter:["class"] });
+function fecharTudo(){ S.voltar = null; fecharPainel(); }
 function fecharPainel(){ S.painel = null; $("#painel").classList.remove("on"); }
 
 /* =====================================================================
@@ -2015,14 +2247,20 @@ const PAGINAS = {
   },
   agenda(){
     const sol = S.reunioes.filter(r => r.tipo === "setor" && r.status === "solicitada");
-    const conf = S.reunioes.filter(r => r.status === "confirmada").sort((a,b) => (a.quando||"").localeCompare(b.quando||""));
+    const conf = S.reunioes.filter(r => r.tipo === "setor" && ["confirmada","em_andamento"].includes(r.status)).sort((a,b) => (a.quando||"").localeCompare(b.quando||""));
+    const feitas = S.reunioes.filter(r => r.tipo === "setor" && r.status === "realizada").slice(0, 8);
+    const quem = r => r.participantes === "equipe" ? "Setor todo" : "Só o coordenador";
     const card = r => { const st = setorDe(r.setor_id); return `<div class="card"><div class="linha"><span class="chip"><i style="background:${st.cor}"></i>${esc(st.nome)}</span><h4 style="margin:0;flex:1">${esc(r.titulo)}</h4></div>
       <div class="linha" style="margin-top:10px"><input type="datetime-local" id="rq${r.id}" value="${r.quando ? new Date(new Date(r.quando).getTime() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16) : ""}" style="width:auto">
-      ${r.status === "solicitada" ? `<button class="btn ok peq" onclick="reuniao(${r.id},'confirmada')">Confirmar</button>` : `<button class="btn sec peq" onclick="reuniao(${r.id},'realizada')">Marcar como feita</button>`}
+      <select id="rp${r.id}" style="width:auto"><option value="chefe" ${r.participantes !== "equipe" ? "selected" : ""}>Só o coordenador</option><option value="equipe" ${r.participantes === "equipe" ? "selected" : ""}>Setor todo</option></select></div>
+      <div class="linha" style="margin-top:10px">${r.status === "solicitada" ? `<button class="btn ok peq" onclick="reuniao(${r.id},'confirmada')">Confirmar</button>`
+        : `<button class="btn peq" onclick="entrarReuniao(${r.id})">${r.status === "em_andamento" ? "Voltar para a reunião" : "Entrar na reunião"}</button>`}
       <button class="btn bad peq" onclick="reuniao(${r.id},'cancelada')">Cancelar</button></div></div>`; };
-    return `<h2>Agenda de reuniões</h2><p class="sub">Os setores pedem reunião à Secretária (Sofia), e você confirma o dia e a hora.</p>
+    return `<h2>Reuniões</h2><p class="sub">Os setores pedem reunião à Sofia, você confirma o dia e quem participa, e na hora entra na chamada aqui no escritório.</p>
       <div class="grupo">Pedidos aguardando você</div>${sol.length ? sol.map(card).join("") : '<div class="vazio">Nenhum pedido de reunião.</div>'}
-      <div class="grupo">Confirmadas</div>${conf.length ? conf.map(card).join("") : '<div class="mut">Nenhuma reunião confirmada.</div>'}`;
+      <div class="grupo">Confirmadas</div>${conf.length ? conf.map(card).join("") : '<div class="mut">Nenhuma reunião confirmada.</div>'}
+      ${feitas.length ? `<div class="grupo">Já realizadas</div>` + feitas.map(r => `<div class="card"><div class="linha"><span class="chip"><i style="background:${setorDe(r.setor_id).cor}"></i>${esc(setorDe(r.setor_id).nome)}</span><h4 style="margin:0;flex:1">${esc(r.titulo)}</h4><span class="mut">${quem(r)}</span></div>
+        <details><summary class="mut" style="margin-top:8px">Ver ata</summary>${r.ata ? `<div class="card resumo" style="margin-top:8px">${htmlResumo({ texto:r.ata })}</div>` : '<div class="mut">Sem ata.</div>'}</details></div>`).join("") : ""}`;
   },
   conselho(){
     const atas = S.reunioes.filter(r => r.tipo === "conselho").sort((a,b) => b.criado_em.localeCompare(a.criado_em));
@@ -2096,7 +2334,7 @@ function pagina(p){
 }
 async function entregaStatus(id, status){ try { await API.upd("ev_entregas", id, { status }); atualizarBadges(); if (S.painel?.tipo === "sala") abrirSala(S.painel.id); toast("Entrega aprovada ✔"); } catch(e){ toast("Erro: " + e.message); } }
 function pedirAjuste(id){ const e = S.entregas.find(x => x.id === id); if (!e?.funcionario_id) return;
-  irPara("escritorio"); abrirChat(e.funcionario_id); setTimeout(() => { const t = $("#txt"); if (t){ t.value = `Sobre a entrega "${e.titulo}": `; t.focus(); } }, 500); }
+  if (S.pag !== "escritorio") irPara("escritorio"); abrirChat(e.funcionario_id); setTimeout(() => { const t = $("#txt"); if (t){ t.value = `Sobre a entrega "${e.titulo}": `; t.focus(); } }, 500); }
 async function copiarEntrega(id){ const e = S.entregas.find(x => x.id === id); try { await navigator.clipboard.writeText(`${e.titulo}\n\n${e.conteudo}`); toast("Texto copiado ✔"); } catch { toast("Não consegui copiar automaticamente. Selecione o texto e copie."); } }
 async function metaStatus(id, status){ try { await API.upd("ev_metas", id, { status, ...(status==="concluida"?{progresso:100}:{}) }); atualizarBadges(); pagina("metas"); } catch(e){ toast("Erro: "+e.message); } }
 async function metaProg(id, v){ try { await API.upd("ev_metas", id, { progresso:+v }); pagina("metas"); } catch(e){ toast("Erro: "+e.message); } }
@@ -2106,10 +2344,90 @@ async function novaMeta(){
   try { await API.inserir("ev_metas", m); toast(navigator.onLine ? "Meta criada ✔" : "Meta salva no aparelho — envia quando a internet voltar"); pagina("metas"); } catch(e){ toast("Erro: "+e.message); }
 }
 async function reuniao(id, status){
-  const campo = $("#rq"+id), campos = { status };
+  const campo = $("#rq"+id), campos = { status }, part = $("#rp"+id);
+  if (part) campos.participantes = part.value;
   if (campo?.value) campos.quando = new Date(campo.value).toISOString();
   if (status === "confirmada" && !campos.quando) return toast("Escolha o dia e a hora antes de confirmar.");
-  try { await API.upd("ev_reunioes", id, campos); atualizarBadges(); pagina("agenda"); toast(status === "confirmada" ? "Reunião confirmada ✔" : "Atualizado"); } catch(e){ toast("Erro: "+e.message); }
+  try { await API.upd("ev_reunioes", id, campos); atualizarBadges(); pagina("agenda"); renderEscritorio();
+    if (status === "confirmada"){ const r = S.reunioes.find(x => x.id === id), st = setorDe(r?.setor_id), q = new Date(campos.quando).toLocaleString("pt-BR", { weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+      await registrarComSofia(`Confirmei a reunião com ${st.nome}: "${r?.titulo}" (${q}).`, `Agendado! Avisei o ${st.nome}: reunião "${r?.titulo}" em ${q}, ${campos.participantes === "equipe" ? "com o setor todo" : "com o coordenador"}. Na hora é só tocar em "Entrar na reunião".`); }
+    else toast("Atualizado");
+  } catch(e){ toast("Erro: "+e.message); }
+}
+/* ---------- Reunião por chamada dentro do escritório */
+function entrarReuniao(id){ if (S.pag !== "escritorio") irPara("escritorio"); abrirReuniao(id); }
+async function abrirReuniao(id){
+  const r = S.reunioes.find(x => x.id === id); if (!r) return;
+  const st = setorDe(r.setor_id), eq = S.funcs.filter(f => f.setor_id === r.setor_id);
+  const parts = r.participantes === "equipe" ? eq : eq.filter(f => f.coordenador);
+  S.voltar = null; S.painel = { tipo:"reuniao", id };
+  const p = $("#painel");
+  p.innerHTML = `<div class="pHead"><div class="av ao-vivo">●</div><div><h3>Reunião · ${esc(st.nome)}</h3><p>${esc(r.titulo)}</p></div><button class="fechar" onclick="sairReuniao()" aria-label="Sair">✕</button></div>
+    <div class="callParts">${parts.map(f => `<div class="callP">${avatarMini(f, 44)}<span>${esc(f.nome)}</span></div>`).join("")}<div class="callP voce"><span class="voceAv">A</span><span>Você</span></div></div>
+    <div class="pCorpo"><div id="msgs"></div></div>
+    <div class="pPe"><textarea id="txtReu" placeholder="Fale com a equipe…"></textarea>${window.SpeechRecognition || window.webkitSpeechRecognition ? '<button class="btn sec" id="micReu" title="Falar">🎤</button>' : ""}<button class="btn" id="envReu">Enviar</button></div>
+    <div class="callRodape"><button class="btn bad" onclick="encerrarReuniao(${id})">Encerrar reunião e gerar ata</button></div>`;
+  p.classList.add("on");
+  mostrarReuniaoNaSala(parts);
+  const t = $("#txtReu");
+  t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); falarReuniao(id); } });
+  $("#envReu").onclick = () => falarReuniao(id);
+  if ($("#micReu")) $("#micReu").onclick = () => ditar(t, $("#micReu"));
+  renderReuniao(r);
+  if (!(r.conversa || []).length){
+    if (S.demo){ r.conversa = [{ autor:parts[0]?.nome || "Equipe", texto:`Oi, Aryan! Obrigado por entrar. Hoje queremos falar sobre "${r.titulo}". (modo demonstração)` }]; return renderReuniao(r); }
+    S.reuPensando = true; renderReuniao(r);
+    try { const x = await API.funcao({ acao:"reuniao", etapa:"iniciar", reuniao_id:id }); r.conversa = x.conversa; r.status = "em_andamento"; }
+    catch(e){ toast("Erro: " + e.message, 5000); }
+    S.reuPensando = false; if (S.painel?.id === id) renderReuniao(r);
+  }
+}
+function renderReuniao(r){
+  const box = $("#msgs"); if (!box) return;
+  box.innerHTML = (r.conversa || []).map(c => c.autor === "Aryan" ? `<div class="msg eu">${esc(c.texto)}</div>`
+    : `<div class="msg ele"><b class="falante">${esc(c.autor)}</b>${esc(c.texto)}</div>`).join("") + (S.reuPensando ? '<div class="msg ele pensando">A equipe está falando…</div>' : "");
+  const corpo = box.closest(".pCorpo"); if (corpo) corpo.scrollTop = corpo.scrollHeight;
+}
+async function falarReuniao(id){
+  const t = $("#txtReu"), msg = t.value.trim(), r = S.reunioes.find(x => x.id === id); if (!msg || S.reuPensando) return;
+  t.value = ""; (r.conversa ||= []).push({ autor:"Aryan", texto:msg }); S.reuPensando = true; renderReuniao(r);
+  if (S.demo){ setTimeout(() => { r.conversa.push({ autor:"Luna", texto:"Entendido! Vamos ajustar e te mostramos amanhã. (demonstração)" }); S.reuPensando = false; renderReuniao(r); }, 800); return; }
+  try { const x = await API.funcao({ acao:"reuniao", etapa:"falar", reuniao_id:id, mensagem:msg }); r.conversa = x.conversa; }
+  catch(e){ r.conversa.push({ autor:"Equipe", texto:"Não consegui responder agora: " + e.message }); }
+  S.reuPensando = false; if (S.painel?.id === id) renderReuniao(r);
+}
+async function encerrarReuniao(id){
+  const r = S.reunioes.find(x => x.id === id), b = document.querySelector(".callRodape .btn"); if (b){ b.disabled = true; b.textContent = "Gerando a ata…"; }
+  try {
+    if (!S.demo){ const x = await API.funcao({ acao:"reuniao", etapa:"encerrar", reuniao_id:id }); r.ata = x.ata; }
+    r.status = "realizada"; if (S.demo) r.ata = "RESUMO:\n- Reunião de demonstração.";
+    toast("Reunião encerrada. A ata está na Agenda ✔", 4000);
+    if (!S.demo){ await API.carregar(); atualizarBadges(); }
+  } catch(e){ toast("Erro: " + e.message, 5000); }
+  sairReuniao();
+}
+function sairReuniao(){ esconderReuniaoNaSala(); fecharTudo(); renderEscritorio(); }
+function ditar(alvo, botao){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  const rec = new SR(); rec.lang = "pt-BR"; rec.interimResults = false;
+  botao.textContent = "⏺"; rec.onresult = e => { alvo.value = (alvo.value + " " + e.results[0][0].transcript).trim(); };
+  rec.onerror = e => toast("Não consegui ouvir: " + e.error); rec.onend = () => { botao.textContent = "🎤"; };
+  try { rec.start(); } catch {}
+}
+function mostrarReuniaoNaSala(parts){
+  if (!ESC.ok) return; esconderReuniaoNaSala();
+  const sc = SALAS.find(s => s.id === "conselho"), lugares = ESC.assentosReuniao || [];
+  const quem = [...parts, DONOS[0]];
+  ESC.reuniao = quem.slice(0, lugares.length).map((f, i) => {
+    const m = criarPessoa(f), a = lugares[i]; m.raiz.position.set(sc.x0 + a.x, 0, sc.z0 + a.z + (a.r ? .05 : -.05)); m.raiz.rotation.y = a.r; ESC.cena.add(m.raiz);
+    return { m, fase:Math.random()*6, id:f.id };
+  });
+  ESC.pessoas.forEach(p => { p.emReuniao = quem.some(f => f.id === p.f.id); });
+  focarSala("conselho");
+}
+function esconderReuniaoNaSala(){
+  (ESC.reuniao || []).forEach(c => ESC.cena.remove(c.m.raiz)); ESC.reuniao = [];
+  ESC.pessoas.forEach(p => { p.emReuniao = false; });
 }
 async function proposta(id, status){
   const p = S.propostas.find(x => x.id === id);
