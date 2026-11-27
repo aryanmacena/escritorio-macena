@@ -1926,6 +1926,7 @@ function abrirSala(id){
   const sala = SALAS.find(s => s.id === id); if (!sala) return;
   if (id === "conselho"){ fecharPainel(); return irPara("conselho"); }
   if (!S.setores.some(s => s.id === id)) return;
+  const rol = guardarRolagem(S.painel?.tipo === "sala" && S.painel.id === id);
   S.painel = { tipo:"sala", id };
   const p = $("#painel"), st = setorDe(id), eq = S.funcs.filter(f => f.setor_id === id), hoje = hojeISO();
   const rels = S.relatorios.filter(r => r.setor_id === id).sort((a,b) => b.criado_em.localeCompare(a.criado_em));
@@ -1955,7 +1956,10 @@ function abrirSala(id){
       <div class="equipe">${eq.map(f => `<button class="membro" onclick="abrirChat('${f.id}')"><span class="av">${avatarMini(f,36)}</span><span><b>${esc(f.nome)}${f.coordenador?" ★":""}</b><small>${esc(f.cargo)}</small></span></button>`).join("")}</div>
     </div>`;
   p.classList.add("on");
+  voltarRolagem(rol);
 }
+function guardarRolagem(mesmo){ if (!mesmo) return null; const c = $("#painel .pCorpo"), p = $("#painel"); return { c:c?.scrollTop || 0, p:p?.scrollTop || 0, w:window.scrollY }; }
+function voltarRolagem(r){ if (!r) return; const ap = () => { const c = $("#painel .pCorpo"), p = $("#painel"); if (c) c.scrollTop = r.c; if (p) p.scrollTop = r.p; window.scrollTo(0, r.w); }; ap(); requestAnimationFrame(ap); }
 function abrirEntrega(id, setor){
   S.entAberta = S.entAberta === id ? null : id;
   const e = S.entregas.find(x => x.id === id);
@@ -2143,12 +2147,14 @@ async function enviarAnexos(qid, f){
   return salvos;
 }
 function abrirPerguntas(){
+  const rol = guardarRolagem(S.painel?.tipo === "perguntas");
   S.painel = { tipo:"perguntas" };
   const ab = S.perguntas.filter(q => q.status === "aberta").sort((a,b) => b.criado_em.localeCompare(a.criado_em));
   $("#painel").innerHTML = `<div class="pHead"><div class="av" style="background:var(--brand)"></div><div><h3>Perguntas para você</h3><p>${ab.length} aguardando resposta</p></div><button class="fechar" onclick="fecharPainel()" aria-label="Fechar">✕</button></div>
     <div class="pCorpo"><p class="mut" style="margin-top:0">O que você responde vira memória do setor e o funcionário segue o trabalho.</p>
     ${ab.length ? ab.map(cardPergunta).join("") : '<div class="vazio">Nenhuma pergunta pendente.</div>'}</div>`;
   $("#painel").classList.add("on");
+  voltarRolagem(rol);
 }
 async function pedirCiclo(fase, botao){
   if (S.demo) return toast("Na demonstração a equipe não trabalha de verdade.");
