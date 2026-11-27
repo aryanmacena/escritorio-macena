@@ -1,7 +1,7 @@
 // Escritório Macena — funciona sem internet.
 // Guarda o app e as bibliotecas no aparelho; os dados do Supabase nunca são guardados aqui
 // (eles ficam na cópia local do próprio app e na fila de envio).
-const VERSAO = "escritorio-macena-v4";
+const VERSAO = "escritorio-macena-v5";
 const ARQUIVOS = [
   "./", "./index.html", "./manifest.json", "./icone-192.png", "./icone-512.png",
   "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js",

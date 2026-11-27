@@ -175,7 +175,7 @@
     .marca .logo{height:30px}
     #abas{position:fixed;left:0;right:0;bottom:0;height:auto;margin:0;background:#fff;border-top:1px solid var(--line);
       justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:31}
-    .aba{flex-direction:column;gap:2px;font-size:10px;padding:5px 2px;flex:1;height:auto;color:var(--mut)}
+    .aba{flex-direction:column;gap:2px;font-size:9.5px;padding:5px 0;flex:1;height:auto;color:var(--mut);letter-spacing:-.2px}
     .aba.on{color:var(--navy)}
     .aba.on::after{left:30%;right:30%;top:-7px;bottom:auto;background:var(--navy)}
     .aba svg.i{width:21px;height:21px}
@@ -243,6 +243,7 @@
   <span id="modoDemo">Demonstração</span><span id="conexao" class="conexao" style="display:none"></span>
   <nav id="abas">
     <button class="aba on" data-pag="escritorio"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>Escritório</button>
+    <button class="aba" data-pag="trabalho"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg>Trabalho <span class="badge" id="bTrab"></span></button>
     <button class="aba" data-pag="perguntas"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.5a2.3 2.3 0 0 1 4.4.8c0 1.5-2.2 2-2.2 3.2M12 16.5h.01"/></svg>Perguntas <span class="badge" id="bPerg"></span></button>
     <button class="aba" data-pag="metas"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas <span class="badge" id="bMetas"></span></button>
     <button class="aba" data-pag="agenda"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda <span class="badge" id="bAgenda"></span></button>
@@ -322,7 +323,7 @@ const FUNC_PADRAO = [
 const S = {
   demo:false, sb:null, user:null,
   setores:[], funcs:[], perguntas:[], metas:[], reunioes:[], propostas:[], relatorios:[], memoria:[],
-  conversas:{}, pensando:new Set(), pag:"escritorio", painel:null,
+  entregas:[], conversas:{}, pensando:new Set(), pag:"escritorio", painel:null,
 };
 const setorDe = id => S.setores.find(s => s.id === id) || { nome:id, cor:"#888" };
 const funcDe = id => S.funcs.find(f => f.id === id);
@@ -339,12 +340,12 @@ const OFF = {
   salvarCache(){
     if (S.demo) return;
     ls.set("ev_cache", JSON.stringify({ quando:Date.now(), setores:S.setores, funcs:S.funcs, perguntas:S.perguntas, metas:S.metas,
-      reunioes:S.reunioes, propostas:S.propostas, relatorios:S.relatorios.slice(0,30), memoria:S.memoria, conversas:S.conversas }));
+      reunioes:S.reunioes, propostas:S.propostas, relatorios:S.relatorios.slice(0,60), memoria:S.memoria, entregas:S.entregas.slice(0,60), conversas:S.conversas }));
   },
   lerCache(){
     try { const c = JSON.parse(ls.get("ev_cache") || "null"); if (!c) return false;
       Object.assign(S, { setores:c.setores, funcs:c.funcs, perguntas:c.perguntas, metas:c.metas, reunioes:c.reunioes,
-        propostas:c.propostas, relatorios:c.relatorios, memoria:c.memoria, conversas:c.conversas || {} });
+        propostas:c.propostas, relatorios:c.relatorios, memoria:c.memoria, entregas:c.entregas || [], conversas:c.conversas || {} });
       S.cacheQuando = c.quando; return S.setores?.length > 0; } catch { return false; }
   },
   enfileirar(op){ op.quando = new Date().toISOString(); this.fila.push(op); this.salvarFila(); },
@@ -390,7 +391,7 @@ const OFF = {
   },
 };
 const ehErroDeRede = e => !navigator.onLine || /fetch|network|Load failed|NetworkError|timeout|Failed to send/i.test(String(e?.message || e));
-const listaDe = t => ({ ev_perguntas:S.perguntas, ev_metas:S.metas, ev_reunioes:S.reunioes, ev_propostas:S.propostas, ev_memoria:S.memoria })[t];
+const listaDe = t => ({ ev_entregas:S.entregas, ev_perguntas:S.perguntas, ev_metas:S.metas, ev_reunioes:S.reunioes, ev_propostas:S.propostas, ev_memoria:S.memoria })[t];
 function atualizarConexao(){
   const el = $("#conexao"); if (!el) return;
   const n = OFF.fila.length, on = navigator.onLine;
@@ -428,15 +429,16 @@ const API = {
       sb.from("ev_metas").select("*").order("criado_em",{ascending:false}).limit(200),
       sb.from("ev_reunioes").select("*").order("criado_em",{ascending:false}).limit(100),
       sb.from("ev_propostas").select("*").order("criado_em",{ascending:false}).limit(200),
-      sb.from("ev_relatorios").select("*").order("criado_em",{ascending:false}).limit(60),
+      sb.from("ev_relatorios").select("*").order("criado_em",{ascending:false}).limit(120),
       sb.from("ev_memoria").select("*").order("criado_em",{ascending:false}).limit(400),
+      sb.from("ev_entregas").select("*").order("criado_em",{ascending:false}).limit(120),
     ]);
     const erro = r.find(x => x.error);
     if (erro) throw new Error(erro.error.message);
     // mantém o que ainda está na fila (criado offline) por cima do que veio do servidor
     const locais = t => (listaDe(t) || []).filter(x => typeof x.id === "number" && x.id < 0);
     const novos = { m:locais("ev_memoria"), mt:locais("ev_metas") };
-    [S.setores,S.funcs,S.perguntas,S.metas,S.reunioes,S.propostas,S.relatorios,S.memoria] = r.map(x => x.data || []);
+    [S.setores,S.funcs,S.perguntas,S.metas,S.reunioes,S.propostas,S.relatorios,S.memoria,S.entregas] = r.map(x => x.data || []);
     S.memoria.unshift(...novos.m); S.metas.unshift(...novos.mt);
     for (const op of OFF.fila) if (op.tipo === "upd"){ const it = listaDe(op.tabela)?.find(x => x.id === op.id); if (it) Object.assign(it, op.campos); }
     if (!S.setores.length) throw new Error("As tabelas estão vazias. Rode o schema.sql no Supabase.");
@@ -515,7 +517,12 @@ function iniciarDemo(){
   ];
   S.reunioes = [{ id:1, tipo:"setor", setor_id:"marketing", titulo:"Planejamento das promoções de dezembro", quando:new Date(agora+2*864e5).toISOString(), status:"solicitada", criado_em:d(1) }];
   S.propostas = []; S.memoria = [{ id:1, conteudo:"A empresa se chama Macena Móveis Planejados e fica em Natal/RN.", setor_id:null, origem:"dono", criado_em:d(48) }];
-  S.relatorios = [{ id:1, setor_id:"financeiro", texto:"Relatório de demonstração.\n- Otávio revisou os vencimentos da semana.\n- Bianca preparou a previsão de caixa.\n- Caio separou as notas do mês.\nAlerta: ainda não sabemos quem é o contador.", ia_usada:"claude", criado_em:d(4) }];
+  S.entregas = [
+    { id:1, setor_id:"marketing", funcionario_id:"rafa", titulo:"3 legendas para posts da semana", conteudo:"1) Cozinha planejada em MDF Floresta: elegância que dura. Orçamento sem compromisso pelo direct.\n2) Do projeto à instalação, tudo com a qualidade Macena. #moveisplanejados #natal\n3) Mesa de cabeceira Moara: design próprio, pronta entrega.", status:"nova", criado_em:d(2) },
+    { id:2, setor_id:"administrativo", funcionario_id:"davi", titulo:"Checklist de documentos de dezembro", conteudo:"- Emitir certidão negativa federal\n- Conferir vencimento do alvará\n- Separar notas para o contador até o dia 5\n- Guia do DAS até o dia 20", status:"nova", criado_em:d(1) },
+  ];
+  S.relatorios = [{ id:2, setor_id:"marketing", fase:"fechamento", texto:"FEITO HOJE: 3 legendas para posts da semana.\nFICOU PENDENTE: fotos dos móveis prontos.\nPLANO PARA AMANHÃ: calendário de dezembro.\nPRECISAMOS DO ARYAN: enviar fotos recentes dos projetos.", ia_usada:"gemini", criado_em:d(.5) },
+    { id:1, setor_id:"financeiro", texto:"Relatório de demonstração.\n- Otávio revisou os vencimentos da semana.\n- Bianca preparou a previsão de caixa.\n- Caio separou as notas do mês.\nAlerta: ainda não sabemos quem é o contador.", ia_usada:"claude", fase:"abertura", criado_em:d(4) }];
 }
 async function demoFuncao(body){
   await new Promise(r => setTimeout(r, 900));
@@ -588,6 +595,7 @@ async function alternarExpediente(){
     }
   } else {
     ls.del("ev_extra");
+    if (!S.demo && navigator.onLine) API.funcao({ acao:"expediente", fase:"fechamento" }).then(async r => { if (!r?.jaFeito){ await API.carregar(); atualizarBadges(); toast("Fechamento do dia pronto: veja em Trabalho ✔", 4000); } }).catch(() => {});
     await registrarComSofia(`Encerrei o expediente da equipe (${hora}).`, `Anotado: expediente encerrado às ${hora}. Avisei todos os setores. Bom descanso, Aryan!`);
   }
   renderEscritorio();
@@ -1780,6 +1788,9 @@ async function responder(id){
     await API.upd("ev_perguntas", id, { resposta:r, status:"respondida", respondido_em:new Date().toISOString() });
     await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${r}`, f.setor_id);
     toast(`${f.nome} aprendeu a resposta ✔`); atualizarBadges();
+    if (!S.demo){ S.pensando.add(f.id); API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta ("${q.pergunta}"): ${r}` })
+      .then(x => { if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:`Respondendo sua pergunta: ${r}` }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia }); if (S.painel?.id === f.id) renderMsgs(f.id); } })
+      .catch(() => {}).finally(() => S.pensando.delete(f.id)); }
     if (S.painel?.tipo === "func") abrirChat(S.painel.id); if (S.pag === "perguntas") pagina("perguntas");
   } catch(e){ toast("Erro: "+e.message); }
 }
@@ -1838,6 +1849,7 @@ document.querySelectorAll(".aba").forEach(a => a.onclick = () => irPara(a.datase
 function atualizarBadges(){
   const n = (v, el) => $(el).textContent = v || "";
   n(S.perguntas.filter(q => q.status === "aberta").length, "#bPerg");
+  n((S.entregas || []).filter(e => e.status === "nova").length, "#bTrab");
   n(S.metas.filter(m => m.status === "proposta").length, "#bMetas");
   n(S.reunioes.filter(r => r.status === "solicitada").length, "#bAgenda");
   n(S.propostas.filter(p => p.status === "pendente").length, "#bCons");
@@ -1847,7 +1859,32 @@ const porSetor = (lista, render, chave = "setor_id") => S.setores.map(s => {
   return `<div class="grupo"><i style="background:${s.cor}"></i>${esc(s.nome)}</div>` + itens.map(render).join("");
 }).join("");
 
+const FASE_NOME = { abertura:"Planejamento", andamento:"Trabalho do dia", fechamento:"Fechamento" };
+function diaDe(iso){ return new Date(iso).toLocaleDateString("sv-SE", { timeZone:"America/Fortaleza" }); }
+S.diaTrabalho = null;
 const PAGINAS = {
+  trabalho(){
+    const dias = [...new Set([...S.relatorios, ...S.entregas].map(x => diaDe(x.criado_em)))].sort().reverse();
+    const dia = S.diaTrabalho || dias[0] || hojeISO();
+    const rels = S.relatorios.filter(r => diaDe(r.criado_em) === dia).sort((a,b) => a.criado_em.localeCompare(b.criado_em));
+    const ents = S.entregas.filter(e => diaDe(e.criado_em) === dia);
+    const nomeDia = d => d === hojeISO() ? "Hoje" : new Date(d + "T12:00").toLocaleDateString("pt-BR", { weekday:"short", day:"2-digit", month:"2-digit" });
+    return `<h2>Trabalho da equipe</h2><p class="sub">O que cada setor planejou, entregou e deixou para amanhã. Os ciclos rodam sozinhos às 07:30, 11:30 e 17:30 (seg a sex).</p>
+      <div class="linha" style="margin-bottom:14px">${(dias.length ? dias : [dia]).slice(0,7).map(d => `<button class="btn ${d === dia ? "" : "sec"} peq" onclick="S.diaTrabalho='${d}';pagina('trabalho')">${nomeDia(d)}</button>`).join("")}</div>
+      ${S.demo ? "" : `<div class="card"><h4>Pedir agora</h4><p class="mut">Não quer esperar o horário? A equipe faz na hora.</p>
+        <div class="linha"><button class="btn" id="btnAndamento">Pedir entregas agora</button><button class="btn sec" id="btnFechamento">Pedir fechamento do dia</button></div></div>`}
+      <div class="grupo">Entregas (${ents.length})</div>
+      ${ents.length ? ents.map(e => { const f = funcDe(e.funcionario_id), st = setorDe(e.setor_id); return `<div class="card" style="border-left:4px solid ${st.cor}">
+        <div class="linha"><h4 style="margin:0;flex:1">${esc(e.titulo)}</h4>${e.status === "nova" ? '<span class="chip" style="color:var(--brand)">NOVA</span>' : e.status === "aprovada" ? '<span class="chip" style="color:var(--ok)">APROVADA</span>' : ""}</div>
+        <div class="mut" style="margin:2px 0 8px">${esc(f?.nome || "")} · ${esc(st.nome)} · ${fmtData(e.criado_em)}</div>
+        <div class="ata" style="background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px">${esc(e.conteudo)}</div>
+        <div class="linha" style="margin-top:10px">${e.status !== "aprovada" ? `<button class="btn ok peq" onclick="entregaStatus(${e.id},'aprovada')">Aprovar</button>` : ""}
+          <button class="btn sec peq" onclick="pedirAjuste(${e.id})">Pedir ajuste</button><button class="btn sec peq" onclick="copiarEntrega(${e.id})">Copiar texto</button></div></div>`; }).join("")
+        : '<div class="vazio">Nenhuma entrega neste dia ainda. As entregas aparecem no ciclo das 11:30, ou toque em "Pedir entregas agora".</div>'}
+      <div class="grupo">Relatórios dos setores</div>
+      ${rels.length ? porSetor(rels, r => `<div class="card"><div class="linha"><span class="chip">${FASE_NOME[r.fase] || "Relatório"}</span><span class="mut">${fmtData(r.criado_em)}${r.ia_usada ? " · via " + (IA_NOME[r.ia_usada] || r.ia_usada) : ""}</span></div><div class="ata" style="margin-top:8px">${esc(r.texto)}</div></div>`)
+        : '<div class="vazio">Nenhum relatório neste dia.</div>'}`;
+  },
   perguntas(){
     const abertas = S.perguntas.filter(q => q.status === "aberta"), feitas = S.perguntas.filter(q => q.status === "respondida").slice(0,15);
     return `<h2>Perguntas da equipe</h2><p class="sub">O que você responde aqui vira memória da empresa e todos do setor passam a saber.</p>
@@ -1928,6 +1965,17 @@ const PAGINAS = {
 };
 function pagina(p){
   $("#pagConteudo").innerHTML = PAGINAS[p]();
+  if (p === "trabalho"){
+    const novas = S.entregas.filter(e => e.status === "nova" && diaDe(e.criado_em) === (S.diaTrabalho || diaDe(e.criado_em)));
+    setTimeout(() => { novas.forEach(e => API.upd("ev_entregas", e.id, { status:"vista" }).catch(() => {})); atualizarBadges(); }, 1500);
+    const pedir = (id, fase, txt) => { const b = $(id); if (!b) return; b.onclick = async () => {
+      b.disabled = true; b.textContent = "A equipe está trabalhando… (até 1 min)"; S.funcs.filter(f => f.coordenador).forEach(f => S.pensando.add(f.id));
+      try { const r = await API.funcao({ acao:"expediente", fase, forcar:true }); await API.carregar(); atualizarBadges();
+        const falhas = (r.resultados || []).filter(x => !x.ok); toast(falhas.length ? `Pronto, mas ${falhas.length} setor(es) falharam.` : "Pronto ✔", 3500); }
+      catch(e){ toast("Erro: " + e.message, 5000); }
+      S.funcs.forEach(f => S.pensando.delete(f.id)); S.diaTrabalho = hojeISO(); pagina("trabalho"); }; };
+    pedir("#btnAndamento", "andamento"); pedir("#btnFechamento", "fechamento");
+  }
   if (p === "conselho") $("#btnCons").onclick = async () => {
     const b = $("#btnCons"); b.disabled = true; b.textContent = "Conselho reunido… (pode levar 1 minuto)"; S.pensando.add("__conselho");
     try { await API.funcao({ acao:"conselho" }); await API.carregar(); atualizarBadges(); toast("Ata do Conselho pronta ✔"); }
@@ -1947,6 +1995,10 @@ function pagina(p){
       S.pensando.clear(); b.disabled = false; b.textContent = "Rodar expediente geral"; };
   }
 }
+async function entregaStatus(id, status){ try { await API.upd("ev_entregas", id, { status }); atualizarBadges(); pagina("trabalho"); toast("Entrega aprovada ✔"); } catch(e){ toast("Erro: " + e.message); } }
+function pedirAjuste(id){ const e = S.entregas.find(x => x.id === id); if (!e?.funcionario_id) return;
+  irPara("escritorio"); abrirChat(e.funcionario_id); setTimeout(() => { const t = $("#txt"); if (t){ t.value = `Sobre a entrega "${e.titulo}": `; t.focus(); } }, 500); }
+async function copiarEntrega(id){ const e = S.entregas.find(x => x.id === id); try { await navigator.clipboard.writeText(`${e.titulo}\n\n${e.conteudo}`); toast("Texto copiado ✔"); } catch { toast("Não consegui copiar automaticamente. Selecione o texto e copie."); } }
 async function metaStatus(id, status){ try { await API.upd("ev_metas", id, { status, ...(status==="concluida"?{progresso:100}:{}) }); atualizarBadges(); pagina("metas"); } catch(e){ toast("Erro: "+e.message); } }
 async function metaProg(id, v){ try { await API.upd("ev_metas", id, { progresso:+v }); pagina("metas"); } catch(e){ toast("Erro: "+e.message); } }
 async function novaMeta(){
