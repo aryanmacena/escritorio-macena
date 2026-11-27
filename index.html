@@ -73,7 +73,39 @@
   .placa .pens i:nth-child(2){animation-delay:.2s}.placa .pens i:nth-child(3){animation-delay:.4s}
   .placa.conversa .nm::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brass);margin-right:5px;vertical-align:1px}
   @keyframes pts{0%,100%{opacity:.25}50%{opacity:1}}
-  #hud{position:absolute;top:14px;left:16px;z-index:4;display:flex;gap:8px;flex-wrap:wrap}
+  #hud{position:absolute;top:14px;left:16px;right:16px;z-index:4;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}
+  .hudGrupo{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 12px;box-shadow:0 2px 8px rgba(15,34,56,.08)}
+  .hudRot{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .hudEstado{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap}
+  .hudEstado i{width:9px;height:9px;border-radius:50%;background:#a3abb7}
+  .hudEstado.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(47,143,98,.18)}
+  .hudBtn{font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);white-space:nowrap}
+  .hudBtn.escuro{background:var(--navy);border-color:var(--navy);color:#fff}
+  .hudGrupo .ponto{border:0;box-shadow:none;border-radius:8px;background:var(--card2)}
+  .hudGrupo .ponto button{border-right:1px solid var(--line)}
+  #ladoTrab{position:absolute;left:16px;top:78px;z-index:4;width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 4px 16px rgba(15,34,56,.1);display:flex;flex-direction:column;gap:8px}
+  .ltTit{font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:14px;color:var(--navy)}
+  .ltBtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:13px;font-weight:600;padding:10px 12px;border-radius:8px;border:1px solid var(--line);color:var(--navy);background:#fff}
+  .ltBtn:hover{background:var(--card2)}
+  .ltBtn:disabled{opacity:.6}
+  .ltBtn.perg{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .ltDica{font-size:11.5px;color:var(--mut)}
+  #atalhos button .badge{margin-left:2px}
+  .resumo{padding:12px 14px}
+  .resumoSec{margin-bottom:10px}.resumoSec:last-child{margin-bottom:0}
+  .resumoSec b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+  .resumoSec ul{margin:4px 0 0;padding-left:18px}.resumoSec li{font-size:14px;margin:3px 0}
+  .resumoSec.alerta b{color:var(--brand)}
+  .entrega{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+  .entrega.aberta{border-color:var(--navy2)}
+  .entTopo{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:10px 12px}
+  .entTit{font-weight:600;font-size:14px;color:var(--navy)}
+  .entMeta{grid-column:1;font-size:12px;color:var(--mut)}
+  .entTopo .chip{grid-row:1/3;grid-column:2;align-self:center}
+  .chip.novo{background:#fbe9e1;color:var(--brand)}.chip.ok{background:#e3f3ea;color:var(--ok)}
+  .entCorpo{white-space:pre-wrap;font-size:14px;line-height:1.55;padding:0 12px 10px}
+  .entAcoes{padding:0 12px 12px}
+  @media (min-width:821px){ body.comPainel #hud{right:456px} body.comPainel #atalhos{max-width:calc(100% - 600px);left:calc(50% - 220px)} body.comPainel #zoom{right:456px} }
   .status{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--txt);background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:20px;box-shadow:0 1px 4px rgba(15,34,56,.08)}
   .status i{width:8px;height:8px;border-radius:50%;background:#a3abb7}
   .status.on i{background:var(--ok)}
@@ -204,8 +236,15 @@
     #topo{padding-left:max(14px, env(safe-area-inset-left));padding-right:max(14px, env(safe-area-inset-right))}
     #escritorio,#pagina{top:var(--topo);bottom:calc(62px + env(safe-area-inset-bottom))}
     #painel{top:auto}
-    #hud .status{display:none}
-    #hud .status.encerrar{display:inline-flex;order:2}
+    #hud{left:8px;right:8px;top:8px;gap:6px}
+    .hudGrupo{width:100%;padding:5px 6px 5px 10px}
+    .hudGrupo .ponto{flex:1}
+    .hudEstado{font-size:12px;flex:1;white-space:normal}
+    #ladoTrab{top:auto;bottom:64px;left:8px;right:8px;width:auto;flex-direction:row;flex-wrap:wrap;padding:8px;gap:6px}
+    .ltTit,.ltDica{display:none}
+    .ltBtn{flex:1 1 30%;justify-content:center;font-size:11.5px;padding:8px 6px;text-align:center}
+    #zoom{top:112px;bottom:auto;right:8px}
+    #zoom button{width:38px;height:38px}
     #hud{top:10px}
   }
   @media (max-width:360px){
@@ -243,8 +282,6 @@
   <span id="modoDemo">Demonstração</span><span id="conexao" class="conexao" style="display:none"></span>
   <nav id="abas">
     <button class="aba on" data-pag="escritorio"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>Escritório</button>
-    <button class="aba" data-pag="trabalho"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg>Trabalho <span class="badge" id="bTrab"></span></button>
-    <button class="aba" data-pag="perguntas"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.5a2.3 2.3 0 0 1 4.4.8c0 1.5-2.2 2-2.2 3.2M12 16.5h.01"/></svg>Perguntas <span class="badge" id="bPerg"></span></button>
     <button class="aba" data-pag="metas"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas <span class="badge" id="bMetas"></span></button>
     <button class="aba" data-pag="agenda"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda <span class="badge" id="bAgenda"></span></button>
     <button class="aba" data-pag="conselho"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M4 10h16M12 3l8 5H4l8-5zM6 10v8M10 10v8M14 10v8M18 10v8"/></svg>Conselho <span class="badge" id="bCons"></span></button>
@@ -256,7 +293,7 @@
 <main id="escritorio">
   <div id="carregando">CARREGANDO ESCRITÓRIO…</div>
   <div id="cena"></div><div id="rotulosSala"></div><div id="placas"></div>
-  <div id="hud"></div><div id="atalhos"></div>
+  <div id="hud"></div><div id="ladoTrab"></div><div id="atalhos"></div>
   <div id="zoom"><button id="zMais" aria-label="Aproximar">+</button><button id="zMenos" aria-label="Afastar">−</button><button id="zFit" aria-label="Ver tudo"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </main>
 <section id="pagina"><div class="wrap" id="pagConteudo"></div></section>
@@ -606,6 +643,7 @@ async function autorizarExtra(perguntaId, autorizar){
   await API.upd("ev_perguntas", perguntaId, { resposta: autorizar ? "Autorizado" : "Não autorizado", status:"respondida", respondido_em:new Date().toISOString() });
   await registrarComSofia(`${autorizar ? "Autorizei" : "Não autorizei"} a hora extra de ${f?.nome}.`, autorizar ? `Certo, avisei ${f?.nome}: pode trabalhar fora do expediente hoje.` : `Certo, avisei ${f?.nome} que hoje não haverá hora extra.`);
   atualizarBadges(); if (S.pag === "perguntas") pagina("perguntas"); renderEscritorio();
+  if (S.painel?.tipo === "sala") abrirSala(S.painel.id); else if (S.painel?.tipo === "perguntas") abrirPerguntas();
 }
 async function definirStatus(status){
   const reg = { status, dia:hojeISO(), desde:new Date().toISOString() };
@@ -1437,8 +1475,9 @@ function criarPlaca(p){
 }
 function renderAtalhos(){
   $("#atalhos").innerHTML = `<button data-s="tudo">Planta completa</button>` + TODAS.filter(s => !s.trancada).map(s => {
-    const st = S.setores.find(x => x.id === s.id); return `<button data-s="${s.id}" style="--c:${st?.cor || s.cor}"><i></i>${esc(s.rotulo || st?.nome || s.nome)}</button>`; }).join("");
-  $("#atalhos").querySelectorAll("button").forEach(b => b.onclick = () => b.dataset.s === "tudo" ? focarTudo() : focarSala(b.dataset.s));
+    const st = S.setores.find(x => x.id === s.id), n = S.entregas.filter(e => e.setor_id === s.id && e.status === "nova").length;
+    return `<button data-s="${s.id}" style="--c:${st?.cor || s.cor}"><i></i>${esc(s.rotulo || st?.nome || s.nome)}${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("");
+  $("#atalhos").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.s === "tudo"){ fecharPainel(); focarTudo(); } else focarSala(b.dataset.s, true); });
 }
 
 function ajustarCamera(inicial){
@@ -1462,8 +1501,13 @@ function posicionarCamera(){
 }
 function focarSala(id, abrir){
   const s = TODAS.find(x => x.id === id); if (!s) return;
-  ESC.alvoAnim = { x:s.x0 + s.larg/2 - .3, z:s.z0 + s.prof/2 - .3 };
   ESC.zoomAlvo = id === "fabrica" ? ESC.zoomFit*1.5 : id === "copa" ? ESC.zoomFit*1.55 : Math.max(ESC.zoomFit*1.9, Math.min(3, ESC.zoomFit*2.6));
+  ESC.alvoAnim = { x:s.x0 + s.larg/2 - .3, z:s.z0 + s.prof/2 - .3 };
+  const temPainel = abrir && S.setores.some(x => x.id === id), w = ESC.box?.clientWidth || 0, h = ESC.box?.clientHeight || 1;
+  if (temPainel && w > 820){                                   // desloca a câmera para a sala não ficar atrás do painel
+    const u = (ESC.cam.top - ESC.cam.bottom) / (ESC.zoomAlvo * h), d = 220 * u / Math.SQRT2;
+    ESC.alvoAnim.x += d; ESC.alvoAnim.z -= d;
+  }
   if (abrir && id !== "copa" && id !== "fabrica"){ if (id === "conselho") irPara("conselho"); else if (S.setores.some(s => s.id === id)) abrirSala(id); }
 }
 function focarTudo(){ ESC.alvoAnim = { ...CENTRO }; ESC.zoomAlvo = ESC.zoomFit; }
@@ -1697,20 +1741,27 @@ function renderEscritorio(){
   if (!ESC.ok){ if (window.THREE && S.setores.length) prepararCena(); }
   else { const esperado = S.setores.reduce((n, st) => { const s = SALAS.find(x => x.id === st.id); return n + (s ? Math.min(s.recepcao ? 1 : 4, S.funcs.filter(f => f.setor_id === st.id).length) : 0); }, 0);
     if (ESC.pessoas.length !== esperado + DONOS.length) montarPessoas(); }
-  const trab = emExpediente(), nPerg = S.perguntas.filter(q => q.status === "aberta").length;
-  const sd = statusDono(), st = sd?.status, hora = sd ? new Date(sd.desde).toLocaleTimeString("pt-BR",{ hour:"2-digit", minute:"2-digit" }) : "";
+  const trab = emExpediente();
   const ex = estadoExpediente(), nExtra = extrasHoje().length;
-  const rotExp = trab ? (ex ? `Equipe em expediente desde ${ex.hora}` : "Equipe em expediente · desde 07:30") : ex?.estado === "encerrado" ? `Expediente encerrado às ${ex.hora}${nExtra ? ` · ${nExtra} em hora extra` : ""}` : `Expediente não iniciado${nExtra ? ` · ${nExtra} em hora extra` : ""}`;
-  $("#hud").innerHTML = `<span class="status ${trab ? "on" : ""}"><i></i>${rotExp}</span>
-    <button class="status encerrar ${trab ? "" : "ativo"}" onclick="alternarExpediente()">${trab ? "Encerrar expediente" : ex?.estado === "encerrado" ? "Reabrir expediente" : "Iniciar expediente"}</button>
-    <div class="ponto" role="group" aria-label="Seu status">
-      <span class="pontoRot">Avisar a Sofia${st ? ` · ${{ online:"online", almoco:"no almoço", rua:"fora", casa:"em casa" }[st]} desde ${hora}` : ""}</span>
-      <button class="${st === "online" ? "on ok" : ""}" onclick="definirStatus('online')"><i class="bola verde"></i>Online</button>
-      <button class="${st === "almoco" ? "on al" : ""}" onclick="definirStatus('almoco')"><i class="bola amarela"></i><span class="lg">Saí para almoço</span><span class="ct">Almoço</span></button>
-      <button class="${st === "rua" ? "on" : ""}" onclick="definirStatus('rua')"><i class="bola laranja"></i><span class="lg">Saí do escritório</span><span class="ct">Saí</span></button>
-      <button class="${st === "casa" ? "on cs" : ""}" onclick="definirStatus('casa')"><i class="bola cinza"></i><span class="lg">Fui para casa</span><span class="ct">Casa</span></button>
+  const desde = trab ? (ex?.estado === "aberto" ? ex.hora : "07:30") : null;
+  const sd = statusDono(), st = sd?.status;
+  const meu = (v, rot, curto, cor) => `<button class="${st === v ? "on" : ""}" onclick="definirStatus('${v}')"><i class="bola ${cor}"></i><span class="lg">${rot}</span><span class="ct">${curto}</span></button>`;
+  $("#hud").innerHTML = `
+    <div class="hudGrupo">
+      <span class="hudRot">Equipe</span>
+      <span class="hudEstado ${trab ? "on" : ""}"><i></i>${trab ? `Em expediente · desde ${desde}` : ex?.estado === "encerrado" ? `Encerrado às ${ex.hora}` : "Fora do expediente"}${nExtra ? ` · ${nExtra} em hora extra` : ""}</span>
+      <button class="hudBtn ${trab ? "escuro" : ""}" onclick="alternarExpediente()">${trab ? "Encerrar expediente" : "Iniciar expediente"}</button>
     </div>
-    ${nPerg ? `<button class="status perg" onclick="irPara('perguntas')">${nPerg} pergunta(s) aguardando você</button>` : ""}`;
+    <div class="hudGrupo">
+      <span class="hudRot">Você</span>
+      <div class="ponto">${meu("online","Cheguei na empresa","Cheguei","verde")}${meu("almoco","Saí para almoço","Almoço","amarela")}${meu("rua","Saí do escritório","Saí","laranja")}${meu("casa","Encerrei meu expediente","Encerrei","cinza")}</div>
+    </div>`;
+  const nPerg = S.perguntas.filter(q => q.status === "aberta").length;
+  $("#ladoTrab").innerHTML = `<div class="ltTit">Trabalho da equipe</div>
+    <button class="ltBtn perg" onclick="abrirPerguntas()"><span>Perguntas para você</span><span class="badge">${nPerg || ""}</span></button>
+    <button class="ltBtn" onclick="pedirCiclo('andamento', this)">Pedir entregas agora</button>
+    <button class="ltBtn" onclick="pedirCiclo('fechamento', this)">Pedir fechamento do dia</button>
+    <div class="ltDica">Toque num setor para ver o que ele fez.</div>`;
 }
 function agendarRender(){ renderEscritorio(); }
 class SetVivo extends Set {}
@@ -1791,48 +1842,97 @@ async function responder(id){
     if (!S.demo){ S.pensando.add(f.id); API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta ("${q.pergunta}"): ${r}` })
       .then(x => { if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:`Respondendo sua pergunta: ${r}` }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia }); if (S.painel?.id === f.id) renderMsgs(f.id); } })
       .catch(() => {}).finally(() => S.pensando.delete(f.id)); }
-    if (S.painel?.tipo === "func") abrirChat(S.painel.id); if (S.pag === "perguntas") pagina("perguntas");
+    if (S.painel?.tipo === "func") abrirChat(S.painel.id); else if (S.painel?.tipo === "sala") abrirSala(S.painel.id); else if (S.painel?.tipo === "perguntas") abrirPerguntas();
+    if (S.pag === "perguntas") pagina("perguntas"); renderEscritorio();
   } catch(e){ toast("Erro: "+e.message); }
 }
+/* Resumo curto de um relatório: separa os títulos (FEITO HOJE:, PRÓXIMOS PASSOS:…) em listas */
+const TITULOS = { "FEITO HOJE":"Fizemos hoje", "FIZEMOS HOJE":"Fizemos hoje", "PRÓXIMOS PASSOS":"Próximos passos", "PLANO DE HOJE":"Plano de hoje",
+  "PLANO PARA AMANHÃ":"Próximos passos", "FICOU PENDENTE":"Ficou pendente", "PRECISAMOS DO ARYAN":"Precisamos de você", "ANDAMENTO":"Andamento" };
+function resumir(texto){
+  const secoes = []; let atual = null;
+  String(texto || "").split("\n").forEach(l => {
+    const linha = l.trim(); if (!linha) return;
+    const m = linha.match(/^\**([A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{4,})\**\s*:\s*(.*)$/);
+    if (m && TITULOS[m[1].trim()]){ atual = { titulo:TITULOS[m[1].trim()], itens:[] }; secoes.push(atual); if (m[2]) atual.itens.push(m[2]); return; }
+    const item = linha.replace(/^[-•*·\d.)\s]+/, "").trim(); if (!item) return;
+    if (!atual){ atual = { titulo:"Resumo", itens:[] }; secoes.push(atual); }
+    atual.itens.push(item);
+  });
+  return secoes.map(sc => ({ ...sc, itens:sc.itens.filter(x => !/^(nada|nenhum|nenhuma)\.?$/i.test(x)).slice(0, 4) })).filter(sc => sc.itens.length);
+}
+function htmlResumo(rel){
+  const sec = resumir(rel.texto);
+  if (!sec.length) return `<div class="mut">${esc(rel.texto.slice(0, 300))}</div>`;
+  return sec.map(sc => `<div class="resumoSec ${sc.titulo === "Precisamos de você" ? "alerta" : ""}"><b>${esc(sc.titulo)}</b><ul>${sc.itens.map(x => `<li>${esc(x.length > 140 ? x.slice(0,137) + "…" : x)}</li>`).join("")}</ul></div>`).join("");
+}
+S.entAberta = null; S.verAntigas = false;
 function abrirSala(id){
   const sala = SALAS.find(s => s.id === id); if (!sala) return;
-  S.painel = { tipo:"sala", id };
-  const p = $("#painel");
   if (id === "conselho"){ fecharPainel(); return irPara("conselho"); }
-  if (id === "consultor"){
-    p.innerHTML = `<div class="pHead"><div class="av" style="background:#6c6f75"></div><div><h3>Sala do Consultor</h3><p>Em breve</p></div><button class="fechar" onclick="fecharPainel()">✕</button></div>
-      <div class="pCorpo"><p>Esta sala está reservada para um <b>consultor externo</b>, como o Manus, que viria só para tarefas grandes: pesquisar fornecedores, preparar a pauta do Conselho ou fazer um levantamento completo de documentos.</p>
-      <p class="mut">Enquanto isso, os coordenadores do Administrativo e do Conselho já trabalham no estilo "planejar, executar e conferir".</p></div>`;
-    return p.classList.add("on");
-  }
-  const st = setorDe(id), eq = S.funcs.filter(f => f.setor_id === id);
-  const metas = S.metas.filter(m => m.setor_id === id && ["proposta","ativa"].includes(m.status));
-  const rel = S.relatorios.find(r => r.setor_id === id);
+  if (!S.setores.some(s => s.id === id)) return;
+  S.painel = { tipo:"sala", id };
+  const p = $("#painel"), st = setorDe(id), eq = S.funcs.filter(f => f.setor_id === id), hoje = hojeISO();
+  const rels = S.relatorios.filter(r => r.setor_id === id).sort((a,b) => b.criado_em.localeCompare(a.criado_em));
+  const relHoje = rels.filter(r => diaDe(r.criado_em) === hoje);
+  const rel = relHoje.find(r => r.fase === "fechamento") || relHoje.find(r => r.fase === "andamento") || relHoje[0] || rels[0];
+  const todas = S.entregas.filter(e => e.setor_id === id).sort((a,b) => b.criado_em.localeCompare(a.criado_em));
+  const ents = S.verAntigas ? todas : todas.filter(e => diaDe(e.criado_em) === hoje);
+  const pergs = S.perguntas.filter(q => q.status === "aberta" && eq.some(f => f.id === q.funcionario_id));
   p.innerHTML = `
-    <div class="pHead"><div class="av" style="background:${st.cor}"></div><div><h3>${esc(st.nome)}</h3><p>${chipIA(st.ia_principal)}</p></div><button class="fechar" onclick="fecharPainel()">✕</button></div>
+    <div class="pHead"><div class="av" style="background:${st.cor}"></div><div><h3>${esc(st.nome)}</h3><p>${eq.length} na equipe · ${chipIA(st.ia_principal)}</p></div><button class="fechar" onclick="fecharPainel()" aria-label="Fechar">✕</button></div>
     <div class="pCorpo">
-      <p class="mut" style="margin-top:0">${esc(st.descricao)}</p>
+      <div class="grupo" style="margin-top:0">Resumo ${rel ? (diaDe(rel.criado_em) === hoje ? "de hoje" : "· " + fmtData(rel.criado_em)) : ""}</div>
+      ${rel ? `<div class="card resumo">${htmlResumo(rel)}</div>` : '<div class="vazio">O setor ainda não trabalhou. Use "Pedir entregas agora".</div>'}
+      <div class="grupo">Entregas ${S.verAntigas ? "(todas)" : "de hoje"} · ${ents.length}
+        <button class="btn sec peq" style="margin-left:auto" onclick="S.verAntigas=!S.verAntigas;abrirSala('${id}')">${S.verAntigas ? "Só hoje" : "Ver anteriores"}</button></div>
+      ${ents.length ? ents.map(e => { const f = funcDe(e.funcionario_id), aberta = S.entAberta === e.id; return `<div class="entrega ${aberta ? "aberta" : ""}">
+        <button class="entTopo" onclick="abrirEntrega(${e.id},'${id}')"><span class="entTit">${esc(e.titulo)}</span>
+          <span class="entMeta">${esc(f?.nome || "")} · ${fmtData(e.criado_em)}</span>
+          ${e.status === "nova" ? '<span class="chip novo">nova</span>' : e.status === "aprovada" ? '<span class="chip ok">aprovada</span>' : ""}</button>
+        ${aberta ? `<div class="entCorpo">${esc(e.conteudo)}</div>
+          <div class="linha entAcoes">${e.status !== "aprovada" ? `<button class="btn ok peq" onclick="entregaStatus(${e.id},'aprovada')">Aprovar</button>` : ""}
+          <button class="btn sec peq" onclick="pedirAjuste(${e.id})">Pedir ajuste</button><button class="btn sec peq" onclick="copiarEntrega(${e.id})">Copiar</button></div>` : ""}</div>`; }).join("")
+        : `<div class="vazio">${S.verAntigas ? "Nenhuma entrega ainda." : "Nenhuma entrega hoje ainda."}</div>`}
+      ${pergs.length ? `<div class="grupo">Perguntas deste setor · ${pergs.length}</div>${pergs.map(cardPergunta).join("")}` : ""}
       <div class="grupo">Equipe</div>
       <div class="equipe">${eq.map(f => `<button class="membro" onclick="abrirChat('${f.id}')"><span class="av">${avatarMini(f,36)}</span><span><b>${esc(f.nome)}${f.coordenador?" ★":""}</b><small>${esc(f.cargo)}</small></span></button>`).join("")}</div>
-      <div class="grupo">Metas</div>
-      ${metas.length ? metas.map(m => `<div class="card" style="padding:10px 12px"><div class="linha"><span style="flex:1">${esc(m.titulo)}</span>${m.status==="proposta"?'<span class="chip">proposta</span>':`<span class="mut">${m.progresso}%</span>`}</div></div>`).join("") : '<div class="mut">Nenhuma meta ainda.</div>'}
-      <div class="grupo">Último relatório ${rel ? "· "+fmtData(rel.criado_em) : ""}</div>
-      ${rel ? `<div class="rel">${esc(rel.texto)}</div>` : '<div class="mut">O setor ainda não fez expediente.</div>'}
-      <div class="linha" style="margin-top:16px"><button class="btn" id="btnExp">Rodar expediente agora</button></div>
-      <p class="mut" style="margin-top:8px">O coordenador reúne a equipe, faz o relatório do dia, pode propor metas e deixar perguntas para você.</p>
     </div>`;
   p.classList.add("on");
-  $("#btnExp").onclick = async () => {
-    const b = $("#btnExp"); b.disabled = true; b.textContent = "Trabalhando…";
-    const coord = eq.find(f => f.coordenador); coord && S.pensando.add(coord.id);
-    try { const r = await API.funcao({ acao:"expediente", setor_id:id }); const res = r.resultados?.[0];
-      if (res && !res.ok) throw new Error(res.erro);
-      await API.carregar(); atualizarBadges(); toast(`Expediente do ${st.nome} concluído ✔`); }
-    catch(e){ toast("Erro: "+e.message, 5000); }
-    coord && S.pensando.delete(coord.id);
-    if (S.painel?.id === id) abrirSala(id);
-  };
 }
+function abrirEntrega(id, setor){
+  S.entAberta = S.entAberta === id ? null : id;
+  const e = S.entregas.find(x => x.id === id);
+  if (e && e.status === "nova"){ API.upd("ev_entregas", id, { status:"vista" }).catch(() => {}); atualizarBadges(); }
+  abrirSala(setor);
+}
+function cardPergunta(q){
+  const f = funcDe(q.funcionario_id), extra = /hora extra/i.test(q.pergunta);
+  return `<div class="card pergCard"><div class="mut"><b style="color:var(--navy)">${esc(f?.nome || "")}</b> · ${esc(setorDe(f?.setor_id).nome)}</div>
+    <div style="margin:4px 0 8px">${esc(q.pergunta)}</div>
+    ${extra ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div>`
+      : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:52px"></textarea><div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button></div>`}</div>`;
+}
+function abrirPerguntas(){
+  S.painel = { tipo:"perguntas" };
+  const ab = S.perguntas.filter(q => q.status === "aberta").sort((a,b) => b.criado_em.localeCompare(a.criado_em));
+  $("#painel").innerHTML = `<div class="pHead"><div class="av" style="background:var(--brand)"></div><div><h3>Perguntas para você</h3><p>${ab.length} aguardando resposta</p></div><button class="fechar" onclick="fecharPainel()" aria-label="Fechar">✕</button></div>
+    <div class="pCorpo"><p class="mut" style="margin-top:0">O que você responde vira memória do setor e o funcionário segue o trabalho.</p>
+    ${ab.length ? ab.map(cardPergunta).join("") : '<div class="vazio">Nenhuma pergunta pendente.</div>'}</div>`;
+  $("#painel").classList.add("on");
+}
+async function pedirCiclo(fase, botao){
+  if (S.demo) return toast("Na demonstração a equipe não trabalha de verdade.");
+  const b = botao, txt = b.innerHTML; b.disabled = true; b.textContent = "Trabalhando… (até 1 min)";
+  S.funcs.filter(f => f.coordenador).forEach(f => S.pensando.add(f.id));
+  try { const r = await API.funcao({ acao:"expediente", fase, forcar:true }); await API.carregar(); atualizarBadges();
+    const falhas = (r.resultados || []).filter(x => !x.ok), n = (r.resultados || []).reduce((t, x) => t + (x.acoes?.entregas || 0), 0);
+    toast(falhas.length ? `Pronto, mas ${falhas.length} setor(es) falharam.` : fase === "andamento" ? `${n} entrega(s) prontas. Toque num setor para ver ✔` : "Fechamento do dia pronto. Toque num setor para ver ✔", 4500); }
+  catch(e){ toast("Erro: " + e.message, 5000); }
+  S.funcs.forEach(f => S.pensando.delete(f.id)); b.disabled = false; b.innerHTML = txt; renderEscritorio();
+  if (S.painel?.tipo === "sala") abrirSala(S.painel.id);
+}
+new MutationObserver(() => document.body.classList.toggle("comPainel", $("#painel").classList.contains("on"))).observe(document.getElementById("painel"), { attributes:true, attributeFilter:["class"] });
 function fecharPainel(){ S.painel = null; $("#painel").classList.remove("on"); }
 
 /* =====================================================================
@@ -1848,8 +1948,7 @@ document.querySelectorAll(".aba").forEach(a => a.onclick = () => irPara(a.datase
 
 function atualizarBadges(){
   const n = (v, el) => $(el).textContent = v || "";
-  n(S.perguntas.filter(q => q.status === "aberta").length, "#bPerg");
-  n((S.entregas || []).filter(e => e.status === "nova").length, "#bTrab");
+  if (ESC.ok) renderAtalhos();
   n(S.metas.filter(m => m.status === "proposta").length, "#bMetas");
   n(S.reunioes.filter(r => r.status === "solicitada").length, "#bAgenda");
   n(S.propostas.filter(p => p.status === "pendente").length, "#bCons");
@@ -1995,7 +2094,7 @@ function pagina(p){
       S.pensando.clear(); b.disabled = false; b.textContent = "Rodar expediente geral"; };
   }
 }
-async function entregaStatus(id, status){ try { await API.upd("ev_entregas", id, { status }); atualizarBadges(); pagina("trabalho"); toast("Entrega aprovada ✔"); } catch(e){ toast("Erro: " + e.message); } }
+async function entregaStatus(id, status){ try { await API.upd("ev_entregas", id, { status }); atualizarBadges(); if (S.painel?.tipo === "sala") abrirSala(S.painel.id); toast("Entrega aprovada ✔"); } catch(e){ toast("Erro: " + e.message); } }
 function pedirAjuste(id){ const e = S.entregas.find(x => x.id === id); if (!e?.funcionario_id) return;
   irPara("escritorio"); abrirChat(e.funcionario_id); setTimeout(() => { const t = $("#txt"); if (t){ t.value = `Sobre a entrega "${e.titulo}": `; t.focus(); } }, 500); }
 async function copiarEntrega(id){ const e = S.entregas.find(x => x.id === id); try { await navigator.clipboard.writeText(`${e.titulo}\n\n${e.conteudo}`); toast("Texto copiado ✔"); } catch { toast("Não consegui copiar automaticamente. Selecione o texto e copie."); } }
