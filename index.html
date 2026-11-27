@@ -78,6 +78,8 @@
   .status i{width:8px;height:8px;border-radius:50%;background:#a3abb7}
   .status.on i{background:var(--ok)}
   .status.almoco i{background:var(--warn)}
+  .status.encerrar{cursor:pointer;font-weight:600}
+  .status.encerrar.ativo{background:var(--navy);color:#fff;border-color:var(--navy)}
   .ponto{display:flex;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 4px rgba(15,34,56,.08)}
   .ponto button{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:7px 12px;border-right:1px solid var(--line);color:var(--txt);white-space:nowrap}
   .ponto button:last-child{border-right:0}
@@ -203,6 +205,7 @@
     #escritorio,#pagina{top:var(--topo);bottom:calc(62px + env(safe-area-inset-bottom))}
     #painel{top:auto}
     #hud .status{display:none}
+    #hud .status.encerrar{display:inline-flex;order:2}
     #hud{top:10px}
   }
   @media (max-width:360px){
@@ -438,6 +441,8 @@ const API = {
     for (const op of OFF.fila) if (op.tipo === "upd"){ const it = listaDe(op.tabela)?.find(x => x.id === op.id); if (it) Object.assign(it, op.campos); }
     if (!S.setores.length) throw new Error("As tabelas estão vazias. Rode o schema.sql no Supabase.");
     S.cacheQuando = null; OFF.salvarCache();
+    try { const { data:ex } = await sb.from("ev_config").select("valor").eq("chave","expediente").maybeSingle();
+      if (ex?.valor){ const srv = JSON.parse(ex.valor), loc = estadoExpediente(); if (srv.dia === hojeISO() && (!loc || (srv.desde || "") > (loc.desde || ""))) ls.set("ev_expediente", ex.valor); } } catch {}
     try { const { data } = await sb.from("ev_config").select("valor").eq("chave","status_aryan").maybeSingle();
       if (data?.valor){ const srv = JSON.parse(data.valor), loc = statusDono(); if (srv.dia === hojeISO() && (!loc || srv.desde > loc.desde)){ ls.set("ev_status", data.valor); if (ESC.ok) aplicarStatus(); } } } catch {}
   },
@@ -541,10 +546,58 @@ function chipIA(ia){ const cores = { claude:"#d97757", gemini:"#4f8df5", groq:"#
    Os funcionários seguem o horário normal (07:30–17:30, seg–sex). */
 const hojeISO = () => new Date().toLocaleDateString("sv-SE", { timeZone:"America/Fortaleza" });
 function statusDono(){ try { const m = JSON.parse(ls.get("ev_status") || "null"); return m && m.dia === hojeISO() ? m : null; } catch { return null; } }
-function emExpediente(){
+/* Expediente da equipe (escritório e fábrica):
+   - começa sozinho às 07:30, de segunda a sexta (o planejamento roda na nuvem, sem precisar de aparelho ligado);
+   - termina sozinho às 17:30, a não ser que você esteja Online: aí continua até você apertar "Encerrar";
+   - você pode iniciar ou encerrar na mão a qualquer hora (ex.: sábado);
+   - fora disso, só trabalha quem você autorizar (pedido de hora extra). */
+function estadoExpediente(){ try { const e = JSON.parse(ls.get("ev_expediente") || "null"); return e && e.dia === hojeISO() ? e : null; } catch { return null; } }
+function emHorarioNormal(){
   const d = new Date(new Date().toLocaleString("en-US", { timeZone:"America/Fortaleza" }));
   const dia = d.getDay(), min = d.getHours()*60 + d.getMinutes();
-  return dia >= 1 && dia <= 5 && min >= 7*60+30 && min < 17*60+30;
+  if (dia < 1 || dia > 5 || min < 7*60+30) return false;
+  return min < 17*60+30 || statusDono()?.status === "online";
+}
+function emExpediente(){ const e = estadoExpediente(); if (e) return e.estado === "aberto"; return emHorarioNormal(); }
+function extrasHoje(){ try { const e = JSON.parse(ls.get("ev_extra") || "null"); return e && e.dia === hojeISO() ? e.ids : []; } catch { return []; } }
+function trabalhaAgora(fid){ return emExpediente() || extrasHoje().includes(fid); }
+async function salvarExpediente(reg){
+  ls.set("ev_expediente", JSON.stringify(reg));
+  if (!S.demo && S.sb && navigator.onLine){ try { await S.sb.from("ev_config").upsert({ chave:"expediente", valor:JSON.stringify(reg) }); } catch {} }
+}
+async function registrarComSofia(aviso, resposta){
+  (S.conversas.sofia ||= []).push({ autor:"dono", texto:aviso }, { autor:"funcionario", texto:resposta });
+  toast(`Sofia: ${resposta}`, 3800);
+  if (!S.demo && S.sb){
+    const linhas = [{ funcionario_id:"sofia", autor:"dono", texto:aviso }, { funcionario_id:"sofia", autor:"funcionario", texto:resposta }];
+    if (navigator.onLine){ try { await S.sb.from("ev_mensagens").insert(linhas); } catch {} }
+    else linhas.forEach(d => OFF.enfileirar({ tipo:"ins", tabela:"ev_mensagens", dados:d, tempId:-Date.now()-Math.random() }));
+  }
+  if (S.painel?.id === "sofia") renderMsgs("sofia");
+}
+async function alternarExpediente(){
+  const hora = new Date().toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+  const abrir = !emExpediente();
+  await salvarExpediente({ dia:hojeISO(), estado: abrir ? "aberto" : "encerrado", hora, desde:new Date().toISOString() });
+  if (abrir){
+    await registrarComSofia(`Iniciei o expediente da equipe (${hora}).`, `Bom dia, Aryan! Expediente aberto às ${hora}. Já avisei todos os setores para irem para as mesas.`);
+    if (!S.demo && navigator.onLine && ls.get("ev_exp_dia") !== hojeISO()){
+      ls.set("ev_exp_dia", hojeISO());
+      API.funcao({ acao:"expediente" }).then(async () => { await API.carregar(); atualizarBadges(); renderEscritorio(); toast("Os setores prepararam o planejamento do dia ✔"); })
+        .catch(e => { ls.del("ev_exp_dia"); toast("O planejamento do dia não rodou: " + e.message, 4000); });
+    }
+  } else {
+    ls.del("ev_extra");
+    await registrarComSofia(`Encerrei o expediente da equipe (${hora}).`, `Anotado: expediente encerrado às ${hora}. Avisei todos os setores. Bom descanso, Aryan!`);
+  }
+  renderEscritorio();
+}
+async function autorizarExtra(perguntaId, autorizar){
+  const q = S.perguntas.find(x => x.id === perguntaId), f = q && funcDe(q.funcionario_id); if (!q) return;
+  if (autorizar){ const ids = [...new Set([...extrasHoje(), q.funcionario_id])]; ls.set("ev_extra", JSON.stringify({ dia:hojeISO(), ids })); }
+  await API.upd("ev_perguntas", perguntaId, { resposta: autorizar ? "Autorizado" : "Não autorizado", status:"respondida", respondido_em:new Date().toISOString() });
+  await registrarComSofia(`${autorizar ? "Autorizei" : "Não autorizei"} a hora extra de ${f?.nome}.`, autorizar ? `Certo, avisei ${f?.nome}: pode trabalhar fora do expediente hoje.` : `Certo, avisei ${f?.nome} que hoje não haverá hora extra.`);
+  atualizarBadges(); if (S.pag === "perguntas") pagina("perguntas"); renderEscritorio();
 }
 async function definirStatus(status){
   const reg = { status, dia:hojeISO(), desde:new Date().toISOString() };
@@ -568,11 +621,7 @@ async function definirStatus(status){
   }
   if (S.painel?.id === "sofia") renderMsgs("sofia");
   if (status !== "online" && !S.demo && !ls.get("ev_push_ok") && pushSuportado()) ativarAvisos();
-  if (status === "online" && !S.demo && navigator.onLine && ls.get("ev_exp_dia") !== hojeISO() && emExpediente()){
-    ls.set("ev_exp_dia", hojeISO());
-    API.funcao({ acao:"expediente" }).then(async () => { await API.carregar(); atualizarBadges(); renderEscritorio(); toast("Os setores prepararam o planejamento do dia para você ✔"); })
-      .catch(e => { ls.del("ev_exp_dia"); toast("O planejamento do dia não rodou: " + e.message, 4000); });
-  }
+
 }
 
 /* =====================================================================
@@ -1111,8 +1160,8 @@ function montarFabrica(cena){
 }
 function atualizarFabrica(dt, t){
   const F = ESC.fab; if (!F) return;
-  const trab = true;            // a fábrica está sempre em produção
-  const vel = 1;
+  const trab = emExpediente();   // a fábrica segue o mesmo expediente do escritório
+  const vel = trab ? 1 : 0;
   F.disco.rotation.y += dt * 40 * vel;
   F.chapaSerra.position.x = trab ? -.9 + ((t*.35) % 1.8) : 0;
   F.ponte.position.x = Math.sin(t*.6) * 1.3 * vel; F.cabecote.position.z = Math.sin(t*1.3) * .85 * vel;
@@ -1126,6 +1175,7 @@ function atualizarFabrica(dt, t){
   for (const o of F.ops){
     const m = o.m, fase = o.fase;
     if (o.acao === "carregar"){
+      if (!trab){ poseParado(m, t, fase, false); if (o.item) o.item.visible = false; continue; }
       if (o.item) o.item.visible = true;
       const alvo = o.rota[o.alvo], dx = alvo.x - o.x, dz = alvo.z - o.z, d = Math.hypot(dx, dz);
       if (d < .05){ o.alvo = (o.alvo + 1) % o.rota.length; }
@@ -1526,7 +1576,7 @@ function iniciarPasseio(p, destinos){
   p.estado = "passeio"; p.rota = rota; p.pausa = 0;
 }
 function decidir(p){
-  const trab = emExpediente(), pens = S.pensando.has(p.f.id), r = Math.random();
+  const trab = trabalhaAgora(p.f.id), pens = S.pensando.has(p.f.id), r = Math.random();
   if (pens) return irSentar(p);
   if (p.f.id === "dono_aryan" && statusDono() && statusDono().status !== "online") return irEmbora(p);
   if (p.dono){
@@ -1573,7 +1623,7 @@ function atualizar(dt, t){
     const alvoRot = p.estado === "sentado" ? p.assento.r : p.estado === "naCopa" ? p.lugar?.r : null;
     if (alvoRot != null){ let dif = alvoRot - p.rot; dif = Math.atan2(Math.sin(dif), Math.cos(dif)); p.rot += dif * Math.min(1, dt*8); }
     const m = p.m; m.raiz.position.set(p.x, 0, p.z); m.raiz.rotation.y = p.rot;
-    const trabalhando = p.estado === "sentado" && (emExpediente() || pens);
+    const trabalhando = p.estado === "sentado" && (trabalhaAgora(p.f.id) || pens);
     const conversando = p.estado === "naCopa" && LUGARES_COPA.some(o => o.ocupado && o.ocupado !== p && Math.hypot(o.x-p.x, o.z-p.z) < 2.4);
     if (p.estado === "sentado") poseSentado(m, t, trabalhando, p.fase, .5);
     else if (p.estado === "naCopa") p.lugar?.s ? poseSentado(m, t, false, p.fase, p.lugar.s, conversando) : poseParado(m, t, p.fase, conversando);
@@ -1641,7 +1691,10 @@ function renderEscritorio(){
     if (ESC.pessoas.length !== esperado + DONOS.length) montarPessoas(); }
   const trab = emExpediente(), nPerg = S.perguntas.filter(q => q.status === "aberta").length;
   const sd = statusDono(), st = sd?.status, hora = sd ? new Date(sd.desde).toLocaleTimeString("pt-BR",{ hour:"2-digit", minute:"2-digit" }) : "";
-  $("#hud").innerHTML = `<span class="status ${trab ? "on" : ""}"><i></i>${trab ? "Equipe em expediente" : "Equipe fora do expediente"}</span>
+  const ex = estadoExpediente(), nExtra = extrasHoje().length;
+  const rotExp = trab ? (ex ? `Equipe em expediente desde ${ex.hora}` : "Equipe em expediente · desde 07:30") : ex?.estado === "encerrado" ? `Expediente encerrado às ${ex.hora}${nExtra ? ` · ${nExtra} em hora extra` : ""}` : `Expediente não iniciado${nExtra ? ` · ${nExtra} em hora extra` : ""}`;
+  $("#hud").innerHTML = `<span class="status ${trab ? "on" : ""}"><i></i>${rotExp}</span>
+    <button class="status encerrar ${trab ? "" : "ativo"}" onclick="alternarExpediente()">${trab ? "Encerrar expediente" : ex?.estado === "encerrado" ? "Reabrir expediente" : "Iniciar expediente"}</button>
     <div class="ponto" role="group" aria-label="Seu status">
       <span class="pontoRot">Avisar a Sofia${st ? ` · ${{ online:"online", almoco:"no almoço", rua:"fora", casa:"em casa" }[st]} desde ${hora}` : ""}</span>
       <button class="${st === "online" ? "on ok" : ""}" onclick="definirStatus('online')"><i class="bola verde"></i>Online</button>
@@ -1679,8 +1732,8 @@ async function abrirChat(fid){
   if (abertas.length) $("#perguntasDele").innerHTML = abertas.map(q => `<div class="card" style="border-color:rgba(226,176,74,.5)">
       <div class="mut" style="color:var(--gold2);font-weight:700;font-size:12px">${esc(f.nome.toUpperCase())} PERGUNTOU</div>
       <div style="margin:4px 0 8px">${esc(q.pergunta)}</div>
-      <textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:56px"></textarea>
-      <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button></div></div>`).join("");
+      ${/hora extra/i.test(q.pergunta) ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar hora extra</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div></div>` : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:56px"></textarea>
+      <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button></div></div>`}`).join("");
   try { await API.conversa(fid); } catch(e){ toast("Erro ao carregar: "+e.message); }
   if (S.painel?.id === fid) renderMsgs(fid);
   if (window.innerWidth > 820) txt.focus();
@@ -1800,8 +1853,9 @@ const PAGINAS = {
     return `<h2>Perguntas da equipe</h2><p class="sub">O que você responde aqui vira memória da empresa e todos do setor passam a saber.</p>
       ${abertas.length ? porSetor(abertas, q => { const f = funcDe(q.funcionario_id); return `<div class="card">
         <div class="linha">${avatarMini(f,30)}<b>${esc(f?.nome)}</b><span class="mut">${esc(f?.cargo)} · ${fmtData(q.criado_em)}</span></div>
-        <p style="margin:8px 0">${esc(q.pergunta)}</p><textarea id="resp${q.id}" placeholder="Sua resposta…"></textarea>
-        <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button>
+        <p style="margin:8px 0">${esc(q.pergunta)}</p>
+        ${/hora extra/i.test(q.pergunta) ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar hora extra</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div>` : `<textarea id="resp${q.id}" placeholder="Sua resposta…"></textarea>`}
+        <div class="linha" style="margin-top:8px">${/hora extra/i.test(q.pergunta) ? "" : `<button class="btn peq" onclick="responder(${q.id})">Responder</button>`}
         <button class="btn sec peq" onclick="abrirChat('${f.id}');irPara('escritorio')">Conversar com ${esc(f.nome)}</button></div></div>`; },
         q => funcDe(q.funcionario_id)?.setor_id) : '<div class="vazio">Nenhuma pergunta pendente.</div>'}
       ${feitas.length ? `<div class="grupo">Respondidas recentemente</div>` + feitas.map(q => `<div class="card"><div class="mut">${esc(funcDe(q.funcionario_id)?.nome)} perguntou</div><div>${esc(q.pergunta)}</div><div style="margin-top:6px;color:var(--gold2)">↳ ${esc(q.resposta)}</div></div>`).join("") : ""}`;
@@ -1837,7 +1891,7 @@ const PAGINAS = {
   conselho(){
     const atas = S.reunioes.filter(r => r.tipo === "conselho").sort((a,b) => b.criado_em.localeCompare(a.criado_em));
     return `<h2>Sala do Conselho</h2><p class="sub">Uma vez por semana, os coordenadores Helena, Luna, Sofia e Ricardo se reúnem com você para ver o que pode melhorar.</p>
-      <div class="linha"><button class="btn" id="btnCons">Fazer reunião do Conselho agora</button><span class="mut">Automática toda segunda às 8h, quando o expediente automático estiver ligado.</span></div>
+      <div class="linha"><button class="btn" id="btnCons">Fazer reunião do Conselho agora</button><span class="mut">Automática toda segunda às 9h.</span></div>
       ${atas.length ? atas.map(a => { const props = S.propostas.filter(p => p.reuniao_id === a.id); return `<div class="card" style="margin-top:16px">
         <div class="linha"><h4 style="margin:0;flex:1">Reunião de ${fmtData(a.quando || a.criado_em)}</h4><span class="mut">${esc(a.pauta||"")}</span></div>
         <details ${a === atas[0] ? "open" : ""}><summary class="mut" style="cursor:pointer;margin:8px 0">Ver ata</summary><div class="ata">${esc(a.ata || "")}</div></details>
