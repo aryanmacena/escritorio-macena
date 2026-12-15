@@ -119,6 +119,7 @@
   .docPrev{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;max-height:380px;overflow:auto;font-size:13px;line-height:1.55}
   .docPrev h2{font-size:15px;text-align:center;margin:0 0 10px}.docPrev h3{font-size:13.5px;margin:12px 0 4px}.docPrev p{margin:4px 0}
   .campo{background:#fff3c4;border-radius:3px;padding:0 2px}
+  .chip.antiga{background:#fdf1e3;color:#9a5a12;border-color:#f0d3ae;font-weight:600;margin-left:4px}
   .ltBtn.voz{background:var(--navy);color:#fff;border-color:var(--navy)}
   .gravando{background:#c2483d!important;color:#fff!important;animation:pulso 1.4s infinite}
   .vozOn{background:var(--ok)!important;color:#fff!important}
@@ -529,7 +530,7 @@ const API = {
     S.memoria.unshift(...novos.m); S.metas.unshift(...novos.mt);
     for (const op of OFF.fila) if (op.tipo === "upd"){ const it = listaDe(op.tabela)?.find(x => x.id === op.id); if (it) Object.assign(it, op.campos); }
     if (!S.setores.length) throw new Error("As tabelas estão vazias. Rode o schema.sql no Supabase.");
-    S.cacheQuando = null; OFF.salvarCache();
+    S.cacheQuando = null; limparRepetidas(); OFF.salvarCache();
     try { const { data:ex } = await sb.from("ev_config").select("valor").eq("chave","expediente").maybeSingle();
       if (ex?.valor){ const srv = JSON.parse(ex.valor), loc = estadoExpediente(); if (srv.dia === hojeISO() && (!loc || (srv.desde || "") > (loc.desde || ""))) ls.set("ev_expediente", ex.valor); } } catch {}
     try { const { data } = await sb.from("ev_config").select("valor").eq("chave","status_aryan").maybeSingle();
@@ -1915,6 +1916,7 @@ async function responder(id){
     const texto = [r, nomes ? `Anexos: ${nomes}` : ""].filter(Boolean).join(" — ");
     await API.upd("ev_perguntas", id, { resposta:texto, status:"respondida", respondido_em:new Date().toISOString() });
     await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${texto}`, f.setor_id);
+    fecharIguais(q, texto);
     delete ANEXOS_SEL[id]; delete RASCUNHO["resp" + id];
     toast(`${f.nome} recebeu a resposta${anexos.length ? ` e ${anexos.length} anexo(s)` : ""} ✔`); atualizarBadges();
     if (!S.demo){ S.pensando.add(f.id); API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta ("${q.pergunta}"): ${texto}`, anexos:anexos.map(a => a.id) })
@@ -2129,9 +2131,42 @@ function htmlDocCompleto(e){ return `<html xmlns:o="urn:schemas-microsoft-com:of
   <body><img src="${LOGO_ESCURO}">${mdHTML(e.dados?.texto || "")}</body></html>`; }
 function baixarDoc(id){ const e = S.entregas.find(x => x.id === id); baixarBlob(new Blob(["\ufeff" + htmlDocCompleto(e).replace(/<img[^>]+>/, "")], { type:"application/msword" }), nomeArq(e.titulo) + ".doc"); }
 function imprimirDoc(id){ const e = S.entregas.find(x => x.id === id), w = window.open("", "_blank"); if (!w) return toast("Libere as janelas pop-up para imprimir."); w.document.write(htmlDocCompleto(e)); w.document.close(); setTimeout(() => w.print(), 600); }
+/* ---------- Perguntas repetidas: junta as iguais e marca as antigas */
+const PALAVRAS_VAZIAS = new Set("voce voces qual quais como para sobre aryan essa esse esses essas pode podem seria temos nossa nosso nossos empresa quer existe algum alguma alguns quando onde isso mais pelo pela entre fazer precisa precisamos gostaria saber hoje agora tambem ainda alem dessa desse deste desta qualquer vamos".split(" "));
+function chavesPergunta(t){ return [...new Set(semAcento(t).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 3 && !PALAVRAS_VAZIAS.has(w)).map(w => w.slice(0, 6)))]; }
+function perguntasParecidas(a, b){
+  const A = chavesPergunta(a), B = new Set(chavesPergunta(b)); if (!A.length || !B.size) return false;
+  const comum = A.filter(w => B.has(w)).length;
+  return (comum >= 2 && comum / Math.min(A.length, B.size) >= .6) || comum / (A.length + B.size - comum) >= .5;
+}
+function limparRepetidas(){
+  const setorQ = q => funcDe(q.funcionario_id)?.setor_id, recente = Date.now() - 60 * 864e5;
+  const respondidas = S.perguntas.filter(q => q.status === "respondida" && new Date(q.respondido_em || q.criado_em).getTime() > recente);
+  const abertas = S.perguntas.filter(q => q.status === "aberta" && !/^Pedido de hora extra/i.test(q.pergunta)).sort((a,b) => a.criado_em.localeCompare(b.criado_em));
+  const mantidas = []; let tiradas = 0;
+  for (const q of abertas){
+    const jaResp = respondidas.find(r => setorQ(r) === setorQ(q) && perguntasParecidas(r.pergunta, q.pergunta));
+    const igual = !jaResp && mantidas.find(m => setorQ(m) === setorQ(q) && perguntasParecidas(m.pergunta, q.pergunta));
+    if (jaResp || igual){
+      q.status = "duplicada"; tiradas++;
+      API.upd("ev_perguntas", q.id, { status:"duplicada", resposta: jaResp ? `(já respondida: ${jaResp.resposta || ""})`.slice(0, 500) : null }).catch(() => {});
+      if (igual){ igual.repeticoes = (igual.repeticoes || 1) + 1; API.upd("ev_perguntas", igual.id, { repeticoes:igual.repeticoes }).catch(() => {}); }
+    } else mantidas.push(q);
+  }
+  if (tiradas) setTimeout(() => toast(`Tirei ${tiradas} pergunta(s) repetida(s) da sua lista.`, 4000), 1500);
+  return tiradas;
+}
+function fecharIguais(q, texto){
+  // respondeu uma: as parecidas do mesmo setor saem junto
+  const st = funcDe(q.funcionario_id)?.setor_id;
+  S.perguntas.filter(o => o.id !== q.id && o.status === "aberta" && funcDe(o.funcionario_id)?.setor_id === st && perguntasParecidas(o.pergunta, q.pergunta))
+    .forEach(o => { o.status = "duplicada"; API.upd("ev_perguntas", o.id, { status:"duplicada", resposta:`(já respondida: ${texto})`.slice(0, 500) }).catch(() => {}); });
+}
 function cardPergunta(q){
   const f = funcDe(q.funcionario_id), extra = /hora extra/i.test(q.pergunta);
-  return `<div class="card pergCard"><div class="mut"><b style="color:var(--navy)">${esc(f?.nome || "")}</b> · ${esc(setorDe(f?.setor_id).nome)}</div>
+  const dias = Math.floor((Date.now() - new Date(q.criado_em).getTime()) / 864e5), rep = q.repeticoes || 1;
+  const antiga = rep > 1 || dias >= 3 ? `<span class="chip antiga">⏳ ${dias >= 1 ? `há ${dias} dia${dias > 1 ? "s" : ""}` : "antiga"}${rep > 1 ? ` · pediram ${rep}x` : ""}</span>` : "";
+  return `<div class="card pergCard"><div class="mut"><b style="color:var(--navy)">${esc(f?.nome || "")}</b> · ${esc(setorDe(f?.setor_id).nome)} ${antiga}</div>
     <div style="margin:4px 0 8px">${esc(q.pergunta)}</div>
     ${extra ? `<div class="linha"><button class="btn ok peq" onclick="autorizarExtra(${q.id}, true)">Autorizar</button><button class="btn bad peq" onclick="autorizarExtra(${q.id}, false)">Não autorizar</button></div>`
       : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:52px"></textarea>
@@ -2593,7 +2628,7 @@ async function vmEnviar(){
   try {
     await API.upd("ev_perguntas", q.id, { resposta:texto, status:"respondida", respondido_em:new Date().toISOString() });
     await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${texto}`, f.setor_id);
-    VM.feitas++;
+    fecharIguais(q, texto); VM.feitas++;
   } catch(e){ toast("Erro ao enviar: " + e.message, 5000); return; }
   // ele responde de volta, curto, e você pode continuar a conversa com ele
   if (!S.demo && navigator.onLine){
