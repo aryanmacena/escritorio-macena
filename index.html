@@ -119,6 +119,23 @@
   .docPrev{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;max-height:380px;overflow:auto;font-size:13px;line-height:1.55}
   .docPrev h2{font-size:15px;text-align:center;margin:0 0 10px}.docPrev h3{font-size:13.5px;margin:12px 0 4px}.docPrev p{margin:4px 0}
   .campo{background:#fff3c4;border-radius:3px;padding:0 2px}
+  .ltBtn.voz{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .gravando{background:#c2483d!important;color:#fff!important;animation:pulso 1.4s infinite}
+  .vozOn{background:var(--ok)!important;color:#fff!important}
+  #vozModal{position:fixed;inset:0;z-index:80;background:rgba(10,18,30,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  #vozModal.on{display:flex}
+  .vmCaixa{background:#fff;border-radius:18px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:18px 20px 16px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .vmTopo{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12.5px}
+  .vmQuem{display:flex;gap:14px;align-items:center;margin:10px 0 12px}.vmQuem img,.vmQuem>div:first-child{border-radius:50%}
+  .vmQuem b{display:block;font-size:17px;color:var(--navy)}.vmQuem span{font-size:12.5px;color:var(--mut)}
+  .vmPerg{font-family:"Libre Baskerville",Georgia,serif;font-size:18px;line-height:1.45;color:var(--navy);margin-bottom:14px}
+  .vmEstado{font-size:13.5px;color:var(--mut);display:flex;align-items:center;gap:8px;min-height:22px}
+  .vmEstado.ouvindo{color:#c2483d;font-weight:600}
+  .vmMic{width:12px;height:12px;border-radius:50%;background:#c2483d;display:inline-block;animation:pulso 1.2s infinite}
+  .vmFala{min-height:48px;margin:10px 0;padding:10px 12px;background:#f5f3ef;border-radius:10px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+  .vmFala:empty{display:none}
+  .vmAcoes{display:flex;gap:8px;flex-wrap:wrap}.vmAcoes .btn{flex:1;min-width:110px}
+  .vmDica{font-size:11.5px;color:var(--mut);margin-top:10px;text-align:center}
   .ltSub{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:4px}
   .ltBtn.reu span:first-child{display:flex;flex-direction:column;gap:1px}
   .ltBtn.reu small{font-size:11px;font-weight:500;color:var(--mut)}
@@ -707,7 +724,7 @@ async function definirStatus(status){
     OFF.salvarCache();
   }
   if (S.painel?.id === "sofia") renderMsgs("sofia");
-  if (status !== "online" && !S.demo && !ls.get("ev_push_ok") && pushSuportado()) ativarAvisos();
+  if (status !== "online" && !S.demo && !ls.get("ev_push_ok") && !ls.get("ev_push_falhou") && pushSuportado()) ativarAvisos(true).then(ok => { if (!ok) ls.set("ev_push_falhou", "1"); });
 
 }
 
@@ -1803,6 +1820,7 @@ function renderEscritorio(){
   const nPerg = S.perguntas.filter(q => q.status === "aberta").length;
   $("#ladoTrab").innerHTML = `<div class="ltTit">Trabalho da equipe</div>
     <button class="ltBtn perg" onclick="abrirPerguntas()"><span>Perguntas para você</span><span class="badge">${nPerg || ""}</span></button>
+    ${nPerg && VOZ.temOuvir() ? `<button class="ltBtn voz" onclick="iniciarVoz()"><span>🎙️ Responder conversando</span></button>` : ""}
     <button class="ltBtn" onclick="pedirCiclo('andamento', this)">Pedir entregas agora</button>
     <button class="ltBtn" onclick="pedirCiclo('fechamento', this)">Pedir fechamento do dia</button>
     ${(() => { const rs = S.reunioes.filter(r => r.tipo === "setor" && ["confirmada","em_andamento"].includes(r.status)).sort((a,b) => (a.quando||"").localeCompare(b.quando||"")).slice(0,3);
@@ -1835,12 +1853,15 @@ async function abrirChat(fid){
       <button class="fechar" onclick="fecharTudo()" aria-label="Fechar">✕</button></div>
     <div class="pCorpo"><div class="mut" style="margin-bottom:12px">${esc(f.especialidade)} ${chipIA(st.ia_principal)}</div>
       <div id="perguntasDele"></div><div id="msgs"><div class="msg ele pensando">Carregando conversa…</div></div></div>
-    <div class="pPe"><textarea id="txt" placeholder="Fale com ${esc(f.nome)}…"></textarea><button class="btn" id="enviar">Enviar</button></div>`;
+    <div class="pPe"><textarea id="txt" placeholder="Fale com ${esc(f.nome)}…"></textarea>${VOZ.temOuvir() ? `<button class="btn sec" id="micChat" title="Falar">🎤</button><button class="btn sec ${S.vozChat ? "vozOn" : ""}" id="vozChat" title="Conversa por voz: ${esc(f.nome)} fala as respostas e o microfone abre sozinho">🗣️</button>` : ""}<button class="btn" id="enviar">Enviar</button></div>`;
   p.classList.add("on");
   const txt = $("#txt");
   txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviar(fid); } });
   txt.addEventListener("input", () => { txt.style.height = "44px"; txt.style.height = Math.min(140, txt.scrollHeight)+"px"; });
   $("#enviar").onclick = () => enviar(fid);
+  if ($("#micChat")) $("#micChat").onclick = () => ditar(txt, $("#micChat"));
+  if ($("#vozChat")) $("#vozChat").onclick = () => { S.vozChat = !S.vozChat; $("#vozChat").classList.toggle("vozOn", S.vozChat);
+    if (S.vozChat){ toast(`Conversa por voz ligada: ${f.nome} fala as respostas e eu abro o microfone para você.`, 4000); ouvirChat(fid); } else { VOZ.parar(); } };
   const abertas = S.perguntas.filter(q => q.funcionario_id === fid && q.status === "aberta");
   if (abertas.length) $("#perguntasDele").innerHTML = abertas.map(cardPergunta).join("");
   try { await API.conversa(fid); } catch(e){ toast("Erro ao carregar: "+e.message); }
@@ -1868,6 +1889,7 @@ async function enviar(fid){
       S.pensando.delete(fid); OFF.salvarCache(); if (S.painel?.id === fid) renderMsgs(fid);
       return toast(`Sem internet: ${funcDe(fid).nome} responde assim que a conexão voltar.`, 3500); }
     S.conversas[fid].push({ autor:"funcionario", texto:r.resposta, ia_usada:r.ia }); OFF.salvarCache();
+    if (S.vozChat && S.painel?.id === fid) setTimeout(async () => { await VOZ.falar(r.resposta, funcDe(fid)); if (S.vozChat && S.painel?.id === fid) ouvirChat(fid); }, 50);
     const a = r.acoes || {}, feitos = [];
     if (a.memoria) feitos.push(`Anotou ${a.memoria} coisa(s) na memória`);
     if (a.perguntas) feitos.push(`deixou ${a.perguntas} pergunta(s)`);
@@ -1951,7 +1973,7 @@ function abrirSala(id){
           <div class="linha entAcoes">${prod && e.dados ? botoesProducao(e) : ""}${e.status !== "aprovada" ? `<button class="btn ok peq" onclick="entregaStatus(${e.id},'aprovada')">Aprovar</button>` : ""}
           <button class="btn sec peq" onclick="pedirAjuste(${e.id})">Pedir ajuste</button>${prod ? "" : `<button class="btn sec peq" onclick="copiarEntrega(${e.id})">Copiar</button>`}</div>` : ""}</div>`; }).join("")
         : `<div class="vazio">${S.verAntigas ? "Nenhuma entrega ainda." : "Nenhuma entrega hoje ainda."}</div>`}
-      ${pergs.length ? `<div class="grupo">Perguntas deste setor · ${pergs.length}</div>${pergs.map(cardPergunta).join("")}` : ""}
+      ${pergs.length ? `<div class="grupo">Perguntas deste setor · ${pergs.length}</div>${VOZ.temOuvir() ? `<button class="btn sec" style="width:100%;margin-bottom:8px" onclick="iniciarVoz('${id}')">🎙️ Responder conversando</button>` : ""}${pergs.map(cardPergunta).join("")}` : ""}
       <div class="grupo">Equipe</div>
       <div class="equipe">${eq.map(f => `<button class="membro" onclick="abrirChat('${f.id}')"><span class="av">${avatarMini(f,36)}</span><span><b>${esc(f.nome)}${f.coordenador?" ★":""}</b><small>${esc(f.cargo)}</small></span></button>`).join("")}</div>
     </div>`;
@@ -2115,6 +2137,7 @@ function cardPergunta(q){
       : `<textarea id="resp${q.id}" placeholder="Sua resposta…" style="min-height:52px"></textarea>
         <div class="anexosSel" id="anx${q.id}">${(ANEXOS_SEL[q.id] || []).map((a,i) => `<span class="anexoChip">${iconeArquivo(a.type)} ${esc(a.name.length > 26 ? a.name.slice(0,23) + "…" : a.name)}<button onclick="tirarAnexo(${q.id},${i})" aria-label="Remover">×</button></span>`).join("")}</div>
         <div class="linha" style="margin-top:8px"><button class="btn peq" onclick="responder(${q.id})">Responder</button>
+          ${VOZ.temOuvir() ? `<button class="btn sec peq" title="Responder falando" onclick="ditar($('#resp${q.id}'), this)">🎤 Falar</button>` : ""}
           <label class="btn sec peq anexar">📎 Anexar<input type="file" multiple accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip" onchange="escolherAnexos(${q.id}, this)" hidden></label></div>`}</div>`;
 }
 const ANEXOS_SEL = {};
@@ -2151,7 +2174,7 @@ function abrirPerguntas(){
   S.painel = { tipo:"perguntas" };
   const ab = S.perguntas.filter(q => q.status === "aberta").sort((a,b) => b.criado_em.localeCompare(a.criado_em));
   $("#painel").innerHTML = `<div class="pHead"><div class="av" style="background:var(--brand)"></div><div><h3>Perguntas para você</h3><p>${ab.length} aguardando resposta</p></div><button class="fechar" onclick="fecharPainel()" aria-label="Fechar">✕</button></div>
-    <div class="pCorpo"><p class="mut" style="margin-top:0">O que você responde vira memória do setor e o funcionário segue o trabalho.</p>
+    <div class="pCorpo">${ab.length && VOZ.temOuvir() ? `<button class="btn" style="width:100%;margin-bottom:10px" onclick="iniciarVoz()">🎙️ Responder conversando (eles leem, você fala)</button>` : ""}<p class="mut" style="margin-top:0">O que você responde vira memória do setor e o funcionário segue o trabalho.</p>
     ${ab.length ? ab.map(cardPergunta).join("") : '<div class="vazio">Nenhuma pergunta pendente.</div>'}</div>`;
   $("#painel").classList.add("on");
   voltarRolagem(rol);
@@ -2383,7 +2406,7 @@ async function abrirReuniao(id){
   p.innerHTML = `<div class="pHead"><div class="av ao-vivo">●</div><div><h3>Reunião · ${esc(st.nome)}</h3><p>${esc(r.titulo)}</p></div><button class="fechar" onclick="sairReuniao()" aria-label="Sair">✕</button></div>
     <div class="callParts">${parts.map(f => `<div class="callP">${avatarMini(f, 44)}<span>${esc(f.nome)}</span></div>`).join("")}<div class="callP voce"><span class="voceAv">A</span><span>Você</span></div></div>
     <div class="pCorpo"><div id="msgs"></div></div>
-    <div class="pPe"><textarea id="txtReu" placeholder="Fale com a equipe…"></textarea>${window.SpeechRecognition || window.webkitSpeechRecognition ? '<button class="btn sec" id="micReu" title="Falar">🎤</button>' : ""}<button class="btn" id="envReu">Enviar</button></div>
+    <div class="pPe"><textarea id="txtReu" placeholder="Fale com a equipe…"></textarea>${VOZ.temOuvir() ? `<button class="btn sec" id="micReu" title="Falar">🎤</button><button class="btn sec ${S.vozReu ? "vozOn" : ""}" id="vozReu" title="Reunião por voz: a equipe fala e o microfone abre sozinho">🗣️</button>` : ""}<button class="btn" id="envReu">Enviar</button></div>
     <div class="callRodape"><button class="btn bad" onclick="encerrarReuniao(${id})">Encerrar reunião e gerar ata</button></div>`;
   p.classList.add("on");
   mostrarReuniaoNaSala(parts);
@@ -2391,6 +2414,8 @@ async function abrirReuniao(id){
   t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); falarReuniao(id); } });
   $("#envReu").onclick = () => falarReuniao(id);
   if ($("#micReu")) $("#micReu").onclick = () => ditar(t, $("#micReu"));
+  if ($("#vozReu")) $("#vozReu").onclick = () => { S.vozReu = !S.vozReu; $("#vozReu").classList.toggle("vozOn", S.vozReu);
+    if (S.vozReu){ toast("Reunião por voz ligada: a equipe fala e o microfone abre quando for sua vez.", 4000); falarReuniaoVoz(r, Math.max(0, (r.conversa || []).length - 3)); } else VOZ.parar(); };
   renderReuniao(r);
   if (!(r.conversa || []).length){
     if (S.demo){ r.conversa = [{ autor:parts[0]?.nome || "Equipe", texto:`Oi, Aryan! Obrigado por entrar. Hoje queremos falar sobre "${r.titulo}". (modo demonstração)` }]; return renderReuniao(r); }
@@ -2410,7 +2435,8 @@ async function falarReuniao(id){
   const t = $("#txtReu"), msg = t.value.trim(), r = S.reunioes.find(x => x.id === id); if (!msg || S.reuPensando) return;
   t.value = ""; (r.conversa ||= []).push({ autor:"Aryan", texto:msg }); S.reuPensando = true; renderReuniao(r);
   if (S.demo){ setTimeout(() => { r.conversa.push({ autor:"Luna", texto:"Entendido! Vamos ajustar e te mostramos amanhã. (demonstração)" }); S.reuPensando = false; renderReuniao(r); }, 800); return; }
-  try { const x = await API.funcao({ acao:"reuniao", etapa:"falar", reuniao_id:id, mensagem:msg }); r.conversa = x.conversa; }
+  const antes = (r.conversa || []).length;
+  try { const x = await API.funcao({ acao:"reuniao", etapa:"falar", reuniao_id:id, mensagem:msg }); r.conversa = x.conversa; falarReuniaoVoz(r, antes); }
   catch(e){ r.conversa.push({ autor:"Equipe", texto:"Não consegui responder agora: " + e.message }); }
   S.reuPensando = false; if (S.painel?.id === id) renderReuniao(r);
 }
@@ -2424,13 +2450,187 @@ async function encerrarReuniao(id){
   } catch(e){ toast("Erro: " + e.message, 5000); }
   sairReuniao();
 }
-function sairReuniao(){ esconderReuniaoNaSala(); fecharTudo(); renderEscritorio(); }
+async function falarReuniaoVoz(r, desde){
+  if (!S.vozReu || S.painel?.id !== r.id) return;
+  for (const c of (r.conversa || []).slice(desde)){ if (c.autor === "Aryan") continue; if (!S.vozReu || S.painel?.id !== r.id) return;
+    await VOZ.falar(c.texto, S.funcs.find(f => f.nome === c.autor)); }
+  if (!S.vozReu || S.painel?.id !== r.id) return;
+  const t = $("#txtReu"); const fala = await VOZ.ouvir({ aoParcial: p => { if (t) t.value = p; } });
+  if (!fala || !S.vozReu || S.painel?.id !== r.id) return;
+  if (/^(encerrar reuni|parar|chega)/i.test(semAcento(fala))){ S.vozReu = false; return toast("Voz desligada."); }
+  t.value = fala; falarReuniao(r.id);
+}
+function sairReuniao(){ S.vozReu = false; VOZ.parar(); esconderReuniaoNaSala(); fecharTudo(); renderEscritorio(); }
+/* ---------- VOZ: ouvir (você fala) e falar (a equipe fala) */
+const semAcento = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const VOZ = {
+  rec:null, cancelar:null,
+  temOuvir(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+  temFalar(){ return "speechSynthesis" in window; },
+  feminino(f){ return !!(f?.aparencia?.cabeloLongo) || /a$/i.test((f?.nome || "").trim()); },
+  vozPara(f){
+    if (!this.temFalar()) return null;
+    const vs = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)).sort((a,b) => (b.lang === "pt-BR") - (a.lang === "pt-BR"));
+    if (!vs.length) return null;
+    const fem = this.feminino(f), reF = /female|mulher|francisca|maria|luciana|vit[oó]ria|thalita|leila|helo[ií]sa|yara|brenda|camila|fernanda|raquel|joana|catarina/i, reM = /\bmale\b|homem|ant[oô]nio|daniel|felipe|donato|f[aá]bio|julio|humberto|nicolau|valerio|duarte/i;
+    return vs.find(v => (fem ? reF : reM).test(v.name)) || (fem ? vs.find(v => !reM.test(v.name)) : vs.find(v => !reF.test(v.name))) || vs[0];
+  },
+  falar(texto, f){
+    return new Promise(ok => {
+      if (!this.temFalar() || !texto) return ok();
+      speechSynthesis.cancel();
+      const limpo = String(texto).replace(/\*\*|__|#+ |`/g, "").replace(/\[\[[^\]]*\]\]/g, "").replace(/https?:\/\/\S+/g, "o link").replace(/R\$\s?/g, "R$ ");
+      const partes = limpo.match(/[^.!?\n]+[.!?]*/g)?.map(p => p.trim()).filter(Boolean) || [limpo];
+      const voz = this.vozPara(f), fem = this.feminino(f); let k = 0;
+      this.cancelar = () => { k = partes.length; speechSynthesis.cancel(); ok(); };
+      const prox = () => { if (k >= partes.length) return ok();
+        const u = new SpeechSynthesisUtterance(partes[k++]); u.lang = "pt-BR"; if (voz) u.voice = voz; u.rate = 1.07; u.pitch = fem ? 1.08 : .9;
+        u.onend = prox; u.onerror = prox; speechSynthesis.speak(u); };
+      prox();
+    });
+  },
+  ouvir({ aoParcial, silencio = 2200, maximo = 120000 } = {}){
+    return new Promise(ok => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return ok("");
+      this.parar(true);
+      const rec = new SR(); this.rec = rec; rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true;
+      let final = "", parcial = "", timer = null, fim = false, falou = false;
+      const terminar = () => { if (fim) return; fim = true; clearTimeout(timer); clearTimeout(tMax); try { rec.stop(); } catch {} this.rec = null; ok((final + " " + parcial).replace(/\s+/g, " ").trim()); };
+      const tMax = setTimeout(terminar, maximo);
+      const esperar = ms => { clearTimeout(timer); timer = setTimeout(terminar, ms); };
+      esperar(12000); // se não falar nada em 12s, encerra
+      rec.onresult = e => { parcial = ""; for (let i = e.resultIndex; i < e.results.length; i++){ const t = e.results[i][0].transcript; if (e.results[i].isFinal) final += " " + t; else parcial += t; }
+        falou = true; aoParcial?.((final + " " + parcial).trim()); esperar(silencio); };
+      rec.onerror = e => { if (e.error === "not-allowed") toast("Libere o microfone para este site nas configurações do navegador.", 6000); if (e.error !== "no-speech" && e.error !== "aborted") terminar(); };
+      rec.onend = () => { if (!fim){ if (falou && !final && !parcial) return terminar(); try { rec.start(); } catch { terminar(); } } }; // o Chrome para sozinho às vezes: reabre
+      this.cancelar = terminar;
+      try { rec.start(); } catch { terminar(); }
+    });
+  },
+  parar(silencioso){ try { this.cancelar?.(); } catch {} this.cancelar = null; if (this.rec){ try { this.rec.abort(); } catch {} this.rec = null; } if (this.temFalar()) speechSynthesis.cancel(); }
+};
+if (VOZ.temFalar()) speechSynthesis.onvoiceschanged = () => {};
 function ditar(alvo, botao){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
-  const rec = new SR(); rec.lang = "pt-BR"; rec.interimResults = false;
-  botao.textContent = "⏺"; rec.onresult = e => { alvo.value = (alvo.value + " " + e.results[0][0].transcript).trim(); };
-  rec.onerror = e => toast("Não consegui ouvir: " + e.error); rec.onend = () => { botao.textContent = "🎤"; };
-  try { rec.start(); } catch {}
+  if (!alvo) return;
+  if (VOZ.rec){ VOZ.parar(); return; }
+  const base = alvo.value ? alvo.value.trim() + " " : "", rotulo = botao.innerHTML;
+  botao.innerHTML = "⏺ Ouvindo…"; botao.classList.add("gravando");
+  VOZ.ouvir({ aoParcial: p => { alvo.value = base + p; alvo.dispatchEvent(new Event("input")); } }).then(t => {
+    botao.innerHTML = rotulo; botao.classList.remove("gravando");
+    if (t){ alvo.value = base + t; alvo.dispatchEvent(new Event("input")); const id = alvo.id; if (id) RASCUNHO[id] = alvo.value; }
+  });
+}
+async function ouvirChat(fid){
+  if (!S.vozChat || S.painel?.id !== fid || S.pensando.has(fid)) return;
+  const t = $("#txt"), b = $("#micChat"); if (b) b.classList.add("gravando");
+  const fala = await VOZ.ouvir({ aoParcial: p => { if (t) t.value = p; } }); if (b) b.classList.remove("gravando");
+  if (!S.vozChat || S.painel?.id !== fid) return;
+  if (!fala){ return; }
+  if (/^(parar|chega|desligar|tchau)/.test(semAcento(fala))){ S.vozChat = false; $("#vozChat")?.classList.remove("vozOn"); return toast("Conversa por voz desligada."); }
+  if (t) t.value = fala; enviar(fid);
+}
+
+/* ---------- Responder perguntas conversando (por voz) */
+const VM = { fila:[], i:0, ativo:false, gen:0 };
+function iniciarVoz(setor){
+  VOZ.parar();
+  VM.fila = S.perguntas.filter(q => q.status === "aberta" && !/^Pedido de hora extra/i.test(q.pergunta) && (!setor || funcDe(q.funcionario_id)?.setor_id === setor))
+    .sort((a,b) => a.criado_em.localeCompare(b.criado_em));
+  if (!VM.fila.length) return toast("Nenhuma pergunta para responder agora.");
+  VM.i = 0; VM.ativo = true; VM.feitas = 0;
+  let m = $("#vozModal"); if (!m){ m = document.createElement("div"); m.id = "vozModal"; document.body.appendChild(m); }
+  m.classList.add("on"); vozPasso();
+}
+function sairVoz(){ VM.ativo = false; VOZ.parar(); $("#vozModal")?.classList.remove("on"); atualizarBadges(); renderEscritorio(); reabrirPainelAtual();
+  if (VM.feitas) toast(`${VM.feitas} resposta(s) enviada(s) ✔`); }
+function vozTela(q, estado, texto = ""){
+  const f = funcDe(q.funcionario_id), st = setorDe(f?.setor_id), m = $("#vozModal"); if (!m) return;
+  m.innerHTML = `<div class="vmCaixa">
+    <div class="vmTopo"><span>${VM.i + 1} de ${VM.fila.length}</span><button class="fechar" onclick="sairVoz()" aria-label="Sair">✕</button></div>
+    <div class="vmQuem">${avatarMini(f, 72)}<div><b>${esc(f?.nome || "")}</b><span>${esc(f?.cargo || "")} · ${esc(st?.nome || "")}</span></div></div>
+    <div class="vmPerg">${esc(q.pergunta)}</div>
+    <div class="vmEstado ${estado}">${estado === "falando" ? `🔊 ${esc(f?.nome || "")} está falando…` : estado === "ouvindo" ? '<span class="vmMic"></span> Pode falar. Quando terminar, é só fazer uma pausa.' : estado === "pensando" ? `${esc(f?.nome || "")} está pensando…` : estado === "conferir" ? "Vou enviar sua resposta…" : ""}</div>
+    <div class="vmFala" id="vmFala">${esc(texto)}</div>
+    <div class="vmAcoes" id="vmAcoes"></div>
+    <div class="vmDica">Diga <b>"repetir"</b>, <b>"pular"</b> ou <b>"parar"</b> a qualquer momento.</div></div>`;
+}
+function vmBotoes(html){ const a = $("#vmAcoes"); if (a) a.innerHTML = html; }
+async function vozPasso(){
+  if (!VM.ativo) return;
+  if (VM.i >= VM.fila.length){ const m = $("#vozModal"); if (m) m.innerHTML = `<div class="vmCaixa"><div class="vmPerg" style="text-align:center">Pronto, chefe! Você respondeu ${VM.feitas} pergunta(s).</div><div class="vmAcoes"><button class="btn" onclick="sairVoz()">Fechar</button></div></div>`;
+    await VOZ.falar(`Pronto! Você respondeu ${VM.feitas} perguntas. Obrigada!`, funcDe("sofia")); return; }
+  const q = VM.fila[VM.i], f = funcDe(q.funcionario_id), g = ++VM.gen;
+  if (q.status !== "aberta"){ VM.i++; return vozPasso(); }
+  vozTela(q, "falando"); vmBotoes(`<button class="btn sec" onclick="VOZ.parar()">Pular leitura</button><button class="btn sec" onclick="vmPular()">Próxima pergunta</button>`);
+  await VOZ.falar(`${f?.nome || ""}, do ${setorDe(f?.setor_id)?.nome || "setor"}: ${q.pergunta}`, f);
+  if (VM.gen === g) vozOuvirResposta(q);
+}
+async function vozOuvirResposta(q, extra = ""){
+  if (!VM.ativo) return; const g = ++VM.gen;
+  vozTela(q, "ouvindo", extra); vmBotoes(`<button class="btn sec" onclick="vmRepetir()">Repetir</button><button class="btn sec" onclick="vmPular()">Pular</button><button class="btn" onclick="VOZ.parar()">Terminei</button>`);
+  const fala = await VOZ.ouvir({ aoParcial: p => { const el = $("#vmFala"); if (el) el.textContent = (extra ? extra + " " : "") + p; } });
+  if (!VM.ativo || VM.fila[VM.i] !== q || VM.gen !== g) return;
+  const cmd = semAcento(fala);
+  if (!fala && !extra){ vozTela(q, "", "Não ouvi nada."); return vmBotoes(`<button class="btn" onclick="vozOuvirResposta(VM.fila[VM.i])">🎤 Falar</button><button class="btn sec" onclick="vmRepetir()">Repetir pergunta</button><button class="btn sec" onclick="vmPular()">Pular</button>`); }
+  if (/^(repetir|repete|nao entendi)\b/.test(cmd)) return vmRepetir();
+  if (/^(pular|pula|proxima|passa|depois eu respondo)\b/.test(cmd)) return vmPular();
+  if (/^(parar|para|chega|encerrar|sair)\b/.test(cmd) && cmd.split(" ").length <= 3) return sairVoz();
+  const texto = ((extra ? extra + " " : "") + fala).trim();
+  // revisão rápida: envia sozinho em 3 segundos, a não ser que você queira corrigir
+  vozTela(q, "conferir", texto);
+  vmBotoes(`<button class="btn" onclick="vmEnviar()">Enviar agora</button><button class="btn sec" onclick="vmCorrigir()">Corrigir</button><button class="btn sec" onclick="vmContinuar()">Falar mais</button>`);
+  VM.texto = texto; clearTimeout(VM.tEnvio); VM.tEnvio = setTimeout(vmEnviar, 3500);
+}
+function vmRepetir(){ clearTimeout(VM.tEnvio); VM.gen++; VOZ.parar(); setTimeout(vozPasso, 100); }
+function vmPular(){ clearTimeout(VM.tEnvio); VM.gen++; VOZ.parar(); VM.i++; setTimeout(vozPasso, 100); }
+function vmContinuar(){ clearTimeout(VM.tEnvio); vozOuvirResposta(VM.fila[VM.i], VM.texto); }
+function vmCorrigir(){ clearTimeout(VM.tEnvio); const el = $("#vmFala"); if (!el) return;
+  el.innerHTML = `<textarea id="vmTxt" style="width:100%;min-height:90px">${esc(VM.texto)}</textarea>`; $("#vmTxt").focus();
+  vmBotoes(`<button class="btn" onclick="VM.texto=$('#vmTxt').value.trim(); vmEnviar()">Enviar</button><button class="btn sec" onclick="vmPular()">Pular</button>`); }
+async function vmEnviar(){
+  clearTimeout(VM.tEnvio); const q = VM.fila[VM.i], f = funcDe(q.funcionario_id), texto = (VM.texto || "").trim(); if (!texto || !VM.ativo) return;
+  VM.texto = "";
+  try {
+    await API.upd("ev_perguntas", q.id, { resposta:texto, status:"respondida", respondido_em:new Date().toISOString() });
+    await API.addMemoria(`Pergunta de ${f.nome}: ${q.pergunta} — Resposta do Aryan: ${texto}`, f.setor_id);
+    VM.feitas++;
+  } catch(e){ toast("Erro ao enviar: " + e.message, 5000); return; }
+  // ele responde de volta, curto, e você pode continuar a conversa com ele
+  if (!S.demo && navigator.onLine){
+    vozTela(q, "pensando", texto); vmBotoes(`<button class="btn sec" onclick="vmPular()">Próxima pergunta</button>`);
+    S.pensando.add(f.id); const g = ++VM.gen;
+    try {
+      const x = await API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`Respondendo sua pergunta por voz ("${q.pergunta}"): ${texto}\n(Responda em no máximo 2 frases curtas, como numa conversa falada.)` });
+      S.pensando.delete(f.id);
+      if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:`Respondendo sua pergunta: ${texto}` }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia });
+        if (!VM.ativo || VM.fila[VM.i] !== q || VM.gen !== g) return;
+        vozTela(q, "falando", x.resposta); vmBotoes(`<button class="btn sec" onclick="vmPular()">Próxima pergunta</button>`);
+        await VOZ.falar(x.resposta, f);
+        if (!VM.ativo || VM.fila[VM.i] !== q || VM.gen !== g) return;
+        return vozConversaExtra(q, f);
+      }
+    } catch { S.pensando.delete(f.id); }
+  }
+  if (VM.fila[VM.i] === q){ VM.i++; vozPasso(); }
+}
+async function vozConversaExtra(q, f){
+  // se você quiser responder algo a mais, fala; se ficar em silêncio ou disser "próxima", segue
+  const g = ++VM.gen; vozTela(q, "ouvindo", ""); vmBotoes(`<button class="btn" onclick="vmPular()">Próxima pergunta</button>`);
+  const el = $(".vmEstado"); if (el) el.innerHTML = `<span class="vmMic"></span> Quer falar mais algo com ${esc(f.nome)}? Se não, diga "próxima".`;
+  const fala = await VOZ.ouvir({ silencio:2200, aoParcial: p => { const e = $("#vmFala"); if (e) e.textContent = p; } });
+  if (!VM.ativo || VM.fila[VM.i] !== q || VM.gen !== g) return;
+  const cmd = semAcento(fala);
+  if (!fala || /^(proxima|pode seguir|segue|seguir|pular|ok|beleza|so isso|nao|tudo certo)\b/.test(cmd)){ VM.i++; return vozPasso(); }
+  if (/^(parar|chega|encerrar|sair)\b/.test(cmd)) return sairVoz();
+  vozTela(q, "pensando", fala); S.pensando.add(f.id);
+  try {
+    const x = await API.funcao({ acao:"chat", funcionario_id:f.id, mensagem:`${fala}\n(Conversa falada: responda em no máximo 2 frases curtas.)` });
+    S.pensando.delete(f.id);
+    if (x?.resposta){ (S.conversas[f.id] ||= []).push({ autor:"dono", texto:fala }, { autor:"funcionario", texto:x.resposta, ia_usada:x.ia });
+      if (!VM.ativo || VM.fila[VM.i] !== q) return;
+      vozTela(q, "falando", x.resposta); await VOZ.falar(x.resposta, f); }
+  } catch { S.pensando.delete(f.id); }
+  if (VM.ativo && VM.fila[VM.i] === q && VM.gen === g) vozConversaExtra(q, f);
 }
 function mostrarReuniaoNaSala(parts){
   if (!ESC.ok) return; esconderReuniaoNaSala();
@@ -2478,10 +2678,17 @@ async function ativarAvisos(silencioso){
     const j = ins.toJSON();
     const { error } = await S.sb.from("ev_push").upsert({ endpoint:j.endpoint, inscricao:j, aparelho:navigator.userAgent.slice(0,120) }, { onConflict:"endpoint" });
     if (error) throw error;
-    ls.set("ev_push_ok", "1");
+    ls.set("ev_push_ok", "1"); ls.set("ev_push_falhou", "");
     if (!silencioso) toast("Avisos ligados: a Sofia vai te mandar notificações neste aparelho ✔", 3500);
     return true;
-  } catch(e){ if (!silencioso) toast("Não consegui ligar os avisos: " + e.message, 5000); return false; }
+  } catch(e){
+    if (silencioso) return false;
+    const brave = !!navigator.brave, servico = /push service|registration failed|AbortError/i.test(e.message + e.name);
+    toast(servico ? (brave ? "O Brave bloqueia avisos por padrão. Abra brave://settings/privacy, ligue \"Usar os serviços do Google para mensagens push\", reinicie o Brave e tente de novo em Ajustes."
+      : "Este navegador não conseguiu falar com o serviço de avisos. Use o Chrome ou o Edge (sem aba anônima) e tente de novo em Ajustes › Ligar avisos.")
+      : "Não consegui ligar os avisos: " + e.message, 9000);
+    return false;
+  }
 }
 async function testarAviso(){
   try { await API.funcao({ acao:"teste_aviso" }); toast("Aviso de teste enviado. Deve chegar em alguns segundos."); }
